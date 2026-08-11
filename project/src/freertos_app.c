@@ -11,7 +11,13 @@
 
 /* private includes ----------------------------------------------------------*/
 /* add user code begin private includes */
-
+#include "stdio.h"
+#ifdef USE_DEBUG_LOG
+#include  "plat_log.h"
+#include  "ff.h"
+#endif // end of 
+#include  "plat_gpio.h"
+#include  "wk_gpio.h"
 /* add user code end private includes */
 
 /* private typedef -----------------------------------------------------------*/
@@ -21,6 +27,8 @@
 
 /* private define ------------------------------------------------------------*/
 /* add user code begin private define */
+#define SD_LOG_FILE_PATH       "0:/mp3log.txt"
+#define SD_READ_BUFFER_SIZE    128U
 
 /* add user code end private define */
 
@@ -31,16 +39,79 @@
 
 /* private variables ---------------------------------------------------------*/
 /* add user code begin private variables */
+#ifdef USE_DEBUG_LOG
+static FATFS sd_file_system;
+static char sd_read_buffer[SD_READ_BUFFER_SIZE + 1U];
+#endif
 
 /* add user code end private variables */
 
 /* private function prototypes --------------------------------------------*/
 /* add user code begin function prototypes */
+#ifdef USE_DEBUG_LOG
+static void sd_file_log_output(void);
+#endif
 
 /* add user code end function prototypes */
 
 /* private user code ---------------------------------------------------------*/
 /* add user code begin 0 */
+#ifdef USE_DEBUG_LOG
+static void sd_file_log_output(void)
+{
+    FIL file;
+    FRESULT result;
+    UINT bytes_read;
+
+    result = f_mount(&sd_file_system, "0:", 1U);
+    if (result != FR_OK)
+    {
+        plat_log_e("SD mount failed, FatFs error=%u", (unsigned int)result);
+        return;
+    }
+
+    result = f_open(&file, SD_LOG_FILE_PATH, FA_READ);
+    if (result != FR_OK)
+    {
+        plat_log_e("SD open %s failed, FatFs error=%u",
+                   SD_LOG_FILE_PATH,
+                   (unsigned int)result);
+        return;
+    }
+
+    plat_log_i("SD read %s, size=%lu bytes",
+               SD_LOG_FILE_PATH,
+               (unsigned long)f_size(&file));
+
+    do
+    {
+        result = f_read(&file,
+                        sd_read_buffer,
+                        (UINT)SD_READ_BUFFER_SIZE,
+                        &bytes_read);
+        if (result != FR_OK)
+        {
+            plat_log_e("SD read failed, FatFs error=%u", (unsigned int)result);
+            break;
+        }
+
+        if (bytes_read > 0U)
+        {
+            sd_read_buffer[bytes_read] = '\0';
+            plat_log_i("%s", sd_read_buffer);
+        }
+    } while (bytes_read == (UINT)SD_READ_BUFFER_SIZE);
+
+    result = f_close(&file);
+    if (result != FR_OK)
+    {
+        plat_log_e("SD close failed, FatFs error=%u", (unsigned int)result);
+        return;
+    }
+
+    plat_log_i("SD file output complete");
+}
+#endif
 
 /* add user code end 0 */
 
@@ -135,7 +206,7 @@ void freertos_task_create(void)
   /* create my_task01 task */
   xTaskCreate(my_task01_func,
               "my_task01",
-              128,
+              256,
               NULL,
               0,
               &my_task01_handle);
@@ -176,7 +247,18 @@ void wk_freertos_init(void)
 void my_task01_func(void *pvParameters)
 {
   /* add user code begin my_task01_func 0 */
-((void)pvParameters);
+    ((void)pvParameters);
+#ifdef USE_DEBUG_LOG    
+    platform_err_t ret = plat_log_init();
+    if(PLATFORM_ERR_OK != ret) 
+    {
+        plat_log_e("logger sevice is err");
+    }
+    else
+    {
+        sd_file_log_output();
+    }
+#endif     
   /* add user code end my_task01_func 0 */
 
   /* add user code begin my_task01_func 2 */
@@ -187,9 +269,13 @@ void my_task01_func(void *pvParameters)
   while(1)
   {
   /* add user code begin my_task01_func 1 */
+#ifdef USE_DEBUG_LOG    
+    plat_log_i("logger task is run");
+#endif   
 
-    vTaskDelay(1);
-
+    plat_gpio_toggle(PLAT_GPIO_PORT_D, 10U);
+    plat_gpio_toggle(PLAT_GPIO_PORT_E, 15U);
+    vTaskDelay(10000);
   /* add user code end my_task01_func 1 */
   }
 }

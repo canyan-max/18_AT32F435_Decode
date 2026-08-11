@@ -337,9 +337,9 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>AT32F435VGT7, USE_STDPERIPH_DRIVER</Define>
+              <Define>AT32F435VGT7, USE_STDPERIPH_DRIVER, USE_DEBUG_LOG</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
+              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;..\..\03_Platform\bsp;..\..\03_Platform\comm;..\..\03_Platform\mcu_interface;..\..\04_Impl\mcu_attain;..\..\00_Config;..\..\08_Component\EasyLog\Inc;..\..\08_Component\Kfifo;..\..\08_Component\Minimp3;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -473,19 +473,9 @@
               <FilePath>..\src\wk_system.c</FilePath>
             </File>
             <File>
-              <FileName>diskio.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>../src/diskio.c</FilePath>
-            </File>
-            <File>
               <FileName>fatfs_disk.c</FileName>
               <FileType>1</FileType>
               <FilePath>../src/fatfs_disk.c</FilePath>
-            </File>
-            <File>
-              <FileName>user_diskio.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>../src/user_diskio.c</FilePath>
             </File>
             <File>
               <FileName>freertos_app.c</FileName>
@@ -521,6 +511,21 @@
               <FileName>wk_sdio.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src\wk_sdio.c</FilePath>
+            </File>
+            <File>
+              <FileName>sd_diskio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../src/sd_diskio.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32_sdio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../src/at32_sdio.c</FilePath>
+            </File>
+            <File>
+              <FileName>diskio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src\diskio.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -596,6 +601,115 @@
               <FileName>system_at32f435_437.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\libraries\cmsis\cm4\device_support\system_at32f435_437.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>01_App</GroupName>
+        </Group>
+        <Group>
+          <GroupName>02_Service</GroupName>
+        </Group>
+        <Group>
+          <GroupName>03_Platform/comm</GroupName>
+          <Files>
+            <File>
+              <FileName>plat_error.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\03_Platform\comm\plat_error.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>03_Platform/bsp</GroupName>
+        </Group>
+        <Group>
+          <GroupName>03_Platform/interface</GroupName>
+          <Files>
+            <File>
+              <FileName>plat_gpio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\03_Platform\mcu_interface\plat_gpio.h</FilePath>
+            </File>
+            <File>
+              <FileName>plat_log.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\03_Platform\mcu_interface\plat_log.h</FilePath>
+            </File>
+            <File>
+              <FileName>plat_sys.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\03_Platform\mcu_interface\plat_sys.h</FilePath>
+            </File>
+            <File>
+              <FileName>plat_uart.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\03_Platform\mcu_interface\plat_uart.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>04_impl/mcu_attain</GroupName>
+          <Files>
+            <File>
+              <FileName>at32f435_gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\04_Impl\mcu_attain\at32f435_gpio.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_log.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\04_Impl\mcu_attain\at32f435_log.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_sys.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\04_Impl\mcu_attain\at32f435_sys.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_uart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\04_Impl\mcu_attain\at32f435_uart.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>08_Component</GroupName>
+          <Files>
+            <File>
+              <FileName>minimp3.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\08_Component\Minimp3\minimp3.h</FilePath>
+            </File>
+            <File>
+              <FileName>kfifo.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\08_Component\Kfifo\kfifo.c</FilePath>
+            </File>
+            <File>
+              <FileName>elog.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\08_Component\EasyLog\Src\elog.c</FilePath>
+            </File>
+            <File>
+              <FileName>elog_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\08_Component\EasyLog\Src\elog_port.c</FilePath>
+            </File>
+            <File>
+              <FileName>elog_async.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\08_Component\EasyLog\Src\elog_async.c</FilePath>
+            </File>
+            <File>
+              <FileName>elog_buf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\08_Component\EasyLog\Src\elog_buf.c</FilePath>
+            </File>
+            <File>
+              <FileName>elog_utils.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\08_Component\EasyLog\Src\elog_utils.c</FilePath>
             </File>
           </Files>
         </Group>

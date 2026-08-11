@@ -1,8 +1,8 @@
 /* add user code begin Header */
 /**
   **************************************************************************
-  * @file     user_diskio.c
-  * @brief    user define disk driver
+  * @file     sd_diskio.c
+  * @brief    sd disk driver
   **************************************************************************
   *
   * Copyright (c) 2025, Artery Technology, All rights reserved.
@@ -26,6 +26,7 @@
 /* add user code end Header */
 
 #include "fatfs_disk.h"      /* Obtains integer types */
+#include "at32_sdio.h"
 
 /* private includes ----------------------------------------------------------*/
 /* add user code begin private includes */
@@ -57,21 +58,22 @@
 
 /* add user code end function prototypes */
 
-static DSTATUS user_disk_initialize (BYTE lun);
-static DSTATUS user_disk_status (BYTE lun);
-static DRESULT user_disk_read (BYTE lun, BYTE *buff, LBA_t sector, UINT count);
-static DRESULT user_disk_write (BYTE lun, const BYTE *buff, LBA_t sector, UINT count);
-static DRESULT user_disk_ioctl (BYTE lun, BYTE cmd, void *buff);
+#define BLOCK_SIZE        512
 
-disk_driver_type user_disk = {
-	user_disk_initialize,
-	user_disk_status,
-	user_disk_read,
-	user_disk_write,
-	user_disk_ioctl
+static DSTATUS sd_disk_initialize (BYTE lun);
+static DSTATUS sd_disk_status (BYTE lun);
+static DRESULT sd_disk_read (BYTE lun, BYTE *buff, LBA_t sector, UINT count);
+static DRESULT sd_disk_write (BYTE lun, const BYTE *buff, LBA_t sector, UINT count);
+static DRESULT sd_disk_ioctl (BYTE lun, BYTE cmd, void *buff);
+
+disk_driver_type sd_disk = {
+	sd_disk_initialize,
+	sd_disk_status,
+	sd_disk_read,
+	sd_disk_write,
+	sd_disk_ioctl
 };
 
-/* private user code ---------------------------------------------------------*/
 /* add user code begin 0 */
 
 /* add user code end 0 */
@@ -79,17 +81,26 @@ disk_driver_type user_disk = {
 /*-----------------------------------------------------------------------*/
 /* Inidialize a Drive                                                    */
 /*-----------------------------------------------------------------------*/
-static DSTATUS user_disk_initialize (BYTE lun)
+static DSTATUS sd_disk_initialize (BYTE lun)
 {
-/* add user code begin disk_initialize 0 */
-
-/* add user code end disk_initialize 0 */
-
   DSTATUS stat = STA_NOINIT;
 
-/* add user code begin disk_initialize 1 */
+/* add user code begin sd_disk_initialize 0 */
 
-/* add user code end disk_initialize 1 */
+/* add user code end sd_disk_initialize 0 */
+
+  if(sd_init() == SD_OK)
+	{
+/* add user code begin sd_disk_initialize 1 */
+
+/* add user code end sd_disk_initialize 1 */
+
+		stat = RES_OK;
+	}
+
+/* add user code begin sd_disk_initialize 2 */
+
+/* add user code end sd_disk_initialize 2 */
 
   return stat;
 }
@@ -97,17 +108,17 @@ static DSTATUS user_disk_initialize (BYTE lun)
 /*-----------------------------------------------------------------------*/
 /* Get Drive Status                                                      */
 /*-----------------------------------------------------------------------*/
-static DSTATUS user_disk_status (BYTE lun)
+static DSTATUS sd_disk_status (BYTE lun)
 {
-/* add user code begin disk_status 0 */
+/* add user code begin sd_disk_status 0 */
 
-/* add user code end disk_status 0 */
+/* add user code end sd_disk_status 0 */
 
-  DSTATUS stat = STA_NOINIT;
+  DSTATUS stat = 0;
 
-/* add user code begin disk_status 1 */
+/* add user code begin sd_disk_status 1 */
 
-/* add user code end disk_status 1 */
+/* add user code end sd_disk_status 1 */
 
   return stat;
 }
@@ -115,18 +126,47 @@ static DSTATUS user_disk_status (BYTE lun)
 /*-----------------------------------------------------------------------*/
 /* Read Sector(s)                                                        */
 /*-----------------------------------------------------------------------*/
-static DRESULT user_disk_read (
+static DRESULT sd_disk_read (
   BYTE lun,
   BYTE *buff,    /* Data buffer to store read data */
   LBA_t sector,  /* Start sector in LBA */
   UINT count    /* Number of sectors to read */
 )
 {
-/* add user code begin disk_read 0 */
+  DRESULT res = RES_OK;
 
-/* add user code end disk_read 0 */
+/* add user code begin sd_disk_read 0 */
 
-  return RES_OK;
+/* add user code end sd_disk_read 0 */
+	
+	if(count > 1)
+	{
+		if(sd_mult_blocks_read(buff, (sector << 9), BLOCK_SIZE, count) != SD_OK)
+		{
+/* add user code begin sd_disk_read 1 */
+
+/* add user code end sd_disk_read 1 */
+
+			res = RES_ERROR;
+		}
+	}
+	else
+	{
+	  if(sd_block_read(buff, (sector << 9), BLOCK_SIZE) != SD_OK)
+		{
+/* add user code begin sd_disk_read 2 */
+
+/* add user code end sd_disk_read 2 */
+
+			res = RES_ERROR;
+		}
+	}
+
+/* add user code begin sd_disk_read 3 */
+
+/* add user code end sd_disk_read 3 */
+
+  return res;
 }
 
 
@@ -134,38 +174,84 @@ static DRESULT user_disk_read (
 /*-----------------------------------------------------------------------*/
 /* Write Sector(s)                                                       */
 /*-----------------------------------------------------------------------*/
-static DRESULT user_disk_write (
-  BYTE lun,
+static DRESULT sd_disk_write (
+  BYTE lun,      /* Physical drive nmuber to identify the drive */
   const BYTE *buff,  /* Data to be written */
   LBA_t sector,    /* Start sector in LBA */
   UINT count      /* Number of sectors to write */
 )
 {
-/* add user code begin disk_write 0 */
+  DRESULT res = RES_OK;
 
-/* add user code end disk_write 0 */
+/* add user code begin sd_disk_write 0 */
 
-  return RES_OK;
+/* add user code end sd_disk_write 0 */
+
+	if(count > 1)
+	{
+		if(sd_mult_blocks_write(buff, (sector << 9), BLOCK_SIZE, count) != SD_OK)
+		{
+/* add user code begin sd_disk_write 1 */
+
+/* add user code end sd_disk_write 1 */
+
+			res = RES_ERROR;
+		}
+	}
+	else
+	{
+	  if(sd_block_write(buff, (sector << 9), BLOCK_SIZE) != SD_OK)
+		{
+/* add user code begin sd_disk_write 2 */
+
+/* add user code end sd_disk_write 2 */
+
+			res = RES_ERROR;
+		}
+	}
+
+/* add user code begin sd_disk_write 3 */
+
+/* add user code end sd_disk_write 3 */
+
+  return res;
 }
 
 /*-----------------------------------------------------------------------*/
 /* Miscellaneous Functions                                               */
 /*-----------------------------------------------------------------------*/
-static DRESULT user_disk_ioctl (
-  BYTE lun,
+static DRESULT sd_disk_ioctl (
+  BYTE lun,    /* Physical drive nmuber (0..) */
   BYTE cmd,    /* Control code */
   void *buff    /* Buffer to send/receive control data */
 )
 {
-/* add user code begin disk_ioctl 0 */
+/* add user code begin sd_disk_ioctl 0 */
 
-/* add user code end disk_ioctl 0 */
+/* add user code end sd_disk_ioctl 0 */
 
-  DRESULT res = RES_PARERR;
+  DRESULT res = RES_OK;;
+  switch(cmd)
+	{
+		case CTRL_SYNC:
+		  break;
+		case GET_SECTOR_SIZE:
+			*(DWORD*)buff = BLOCK_SIZE;
+		  break;
+		case GET_SECTOR_COUNT:
+			*(DWORD*)buff = sd_card_info.card_capacity/BLOCK_SIZE;
+		  break;
+		case GET_BLOCK_SIZE:
+			*(DWORD*)buff = sd_card_info.card_blk_size;
+			break;
+		default:
+			res = RES_PARERR;
+		  break;
+	}
 
-/* add user code begin disk_ioctl 1 */
+/* add user code begin sd_disk_ioctl 1 */
 
-/* add user code end disk_ioctl 1 */
+/* add user code end sd_disk_ioctl 1 */
 
   return res;
 }

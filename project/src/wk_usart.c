@@ -95,5 +95,20 @@ void wk_usart1_init(void)
 }
 
 /* add user code begin 1 */
+#if defined (__GNUC__) && !defined (__clang__)
+  #define PUTCHAR_PROTOTYPE int __io_putchar(int ch)
+#else
+  #define PUTCHAR_PROTOTYPE int fputc(int ch, FILE *f)
+#endif
 
+PUTCHAR_PROTOTYPE
+{
+#if !defined (__GNUC__) || defined (__clang__)
+  UNUSED(f);
+#endif
+  while(usart_flag_get(USART1, USART_TDBE_FLAG) == RESET);
+  usart_data_transmit (USART1, (uint16_t)ch);
+  while(usart_flag_get(USART1, USART_TDC_FLAG) == RESET);
+  return ch;
+}
 /* add user code end 1 */

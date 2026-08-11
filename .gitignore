@@ -21,7 +21,8 @@
 *.map
 *.lst
 *.elf
-
+*.bak
+*.log
 # Keil 项目用户本地配置（布局、调试器选项等，每台电脑不同）
 *.uvoptx
 *.uvguix.*
@@ -45,3 +46,5 @@
 # 忽略 MDK-ARM 目录下的所有子文件夹（调试配置、RTE、编译输出等全部忽略）
 # MDK-ARM/*/
 project/MDK_V5/*/
+project/inc/backup
+project/src/backup

@@ -57,10 +57,10 @@
 
 /* add user code end function prototypes */
 
-uint8_t user_ret;
-uint8_t user_fatfs;
-uint8_t user_path[4];
-extern disk_driver_type user_disk;
+uint8_t sd_ret;
+FATFS sd_fatfs;
+uint8_t sd_path[4];
+extern disk_driver_type sd_disk;
 fatfs_disk_type fatfs_disk = {0, {0}, {0}, {0}};;
 
 /* add user code begin 0 */
@@ -84,8 +84,8 @@ void fatfs_disk_init(void)
 
 /* add user code end disk_init 1 */
 
-	/* fatfs add user disk driver */
-	user_ret = fatfs_disk_add(&user_disk, user_path, 0);
+	/* fatfs add sd disk driver */
+	sd_ret = fatfs_disk_add(&sd_disk, sd_path, 0);
 /* add user code begin disk_init 2 */
 
 /* add user code end disk_init 2 */

@@ -61,28 +61,28 @@ void wk_gpio_config(void)
   gpio_init(PE14_SW4_GPIO_PORT, &gpio_init_struct);
 
   /* gpio output config */
-  gpio_bits_set(PE13_LED3_GPIO_PORT, PE13_LED3_PIN);
-  gpio_bits_set(PD10_LED4_GPIO_PORT, PD10_LED4_PIN);
+  gpio_bits_set(PE15_LED4_GPIO_PORT, PE15_LED4_PIN);
+  gpio_bits_set(PD10_LED3_GPIO_PORT, PD10_LED3_PIN);
 
   gpio_init_struct.gpio_drive_strength = GPIO_DRIVE_STRENGTH_MODERATE;
   gpio_init_struct.gpio_out_type = GPIO_OUTPUT_PUSH_PULL;
   gpio_init_struct.gpio_mode = GPIO_MODE_OUTPUT;
-  gpio_init_struct.gpio_pins = PE13_LED3_PIN;
+  gpio_init_struct.gpio_pins = PE15_LED4_PIN;
   gpio_init_struct.gpio_pull = GPIO_PULL_NONE;
-  gpio_init(PE13_LED3_GPIO_PORT, &gpio_init_struct);
+  gpio_init(PE15_LED4_GPIO_PORT, &gpio_init_struct);
 
   gpio_init_struct.gpio_drive_strength = GPIO_DRIVE_STRENGTH_MODERATE;
   gpio_init_struct.gpio_out_type = GPIO_OUTPUT_PUSH_PULL;
   gpio_init_struct.gpio_mode = GPIO_MODE_OUTPUT;
-  gpio_init_struct.gpio_pins = PD10_LED4_PIN;
+  gpio_init_struct.gpio_pins = PD10_LED3_PIN;
   gpio_init_struct.gpio_pull = GPIO_PULL_NONE;
-  gpio_init(PD10_LED4_GPIO_PORT, &gpio_init_struct);
+  gpio_init(PD10_LED3_GPIO_PORT, &gpio_init_struct);
 
   /* gpio analog config */
   gpio_init_struct.gpio_mode = GPIO_MODE_ANALOG;
   gpio_init_struct.gpio_pins = GPIO_PINS_2 | GPIO_PINS_3 | GPIO_PINS_4 | GPIO_PINS_5 | GPIO_PINS_6 | 
                                GPIO_PINS_7 | GPIO_PINS_8 | GPIO_PINS_9 | GPIO_PINS_10 | GPIO_PINS_11 | 
-                               GPIO_PINS_12 | GPIO_PINS_15 | GPIO_PINS_0 | GPIO_PINS_1;
+                               GPIO_PINS_12 | GPIO_PINS_13 | GPIO_PINS_0 | GPIO_PINS_1;
   gpio_init_struct.gpio_pull = GPIO_PULL_NONE;
   gpio_init(GPIOE, &gpio_init_struct);
 
