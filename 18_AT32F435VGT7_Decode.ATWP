@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Root>
+    <WorkBenchVersion>
+        <Version>V1.2.05</Version>
+    </WorkBenchVersion>
+    <MCUInfo>
+        <MCUSerials>AT32F435</MCUSerials>
+        <MCUName>AT32F435VGT7</MCUName>
+        <MCUPackage>LQFP100</MCUPackage>
+    </MCUInfo>
+    <CRM>
+        <Mode>
+            <ModeSub name="HEXT" value="HEXT-External-Oscillator"/>
+            <ModeSub name="LEXT" value="LEXT-External-Oscillator"/>
+        </Mode>
+        <Parameters>
+            <ParametersSub name="HEXT" value="HEXT_CRYSTAL"/>
+            <ParametersSub name="LEXT" value="LEXT_CRYSTAL"/>
+        </Parameters>
+    </CRM>
+    <DEBUG>
+        <Mode>
+            <ModeSub name="Debug interface" value="SWD"/>
+        </Mode>
+    </DEBUG>
+    <I2S1>
+        <Mode>
+            <ModeSub name="Mode" value="Half_Duplex_Master_TX"/>
+            <ModeSub name="Master_Clock" value="TRUE"/>
+        </Mode>
+        <Parameters>
+            <ParametersSub name="DataFormat" value="I2S_DATA_16BIT_CHANNEL_16BIT"/>
+            <ParametersSub name="AudioFreq" value="I2S_AUDIO_FREQUENCY_48K"/>
+            <ParametersSub name="RealAudioFreq" value="48913"/>
+            <ParametersSub name="ErrorAudioFreq" value="1.90"/>
+            <ParametersSub name="I2S_DIV" value="11"/>
+            <ParametersSub name="MCLKOutput" value="TRUE"/>
+        </Parameters>
+    </I2S1>
+    <SDIO1>
+        <Mode>
+            <ModeSub name="Mode" value="SD_4_bit"/>
+        </Mode>
+        <Parameters>
+            <ParametersSub name="Clock_division" value="10"/>
+            <ParametersSub name="ClockFrequency" value="24000000"/>
+        </Parameters>
+    </SDIO1>
+    <SYSTEM>
+        <Mode>
+            <ModeSub name="Time_Base" value="TMR20"/>
+        </Mode>
+        <Parameters>
+            <ParametersSub name="Delay_Mode" value="Interrupt"/>
+        </Parameters>
+    </SYSTEM>
+    <USART1>
+        <Mode>
+            <ModeSub name="Mode" value="Asynchronous"/>
+        </Mode>
+        <Parameters>
+            <ParametersSub name="RealBaudRate" value="115200"/>
+        </Parameters>
+        <Interrupts>
+            <InterruptsSub name="Interrupt_IDLE" value="TRUE"/>
+            <InterruptsSub name="Interrupt_ERR" value="TRUE"/>
+        </Interrupts>
+    </USART1>
+    <FATFS>
+        <Mode>
+            <ModeSub name="User_defined" value="TRUE"/>
+        </Mode>
+        <Parameters>
+            <ParametersSub name="SDIO_Instance" value="null"/>
+            <ParametersSub name="USBH_Instance" value="null"/>
+            <ParametersSub name="FF_VOLUMES" value="1"/>
+            <ParametersSub name="FF_FS_REENTRANT" value="1"/>
+            <ParametersSub name="FF_SYNC_t" value="SemaphoreHandle_t"/>
+        </Parameters>
+    </FATFS>
+    <FREERTOS>
+        <Mode>
+            <ModeSub name="Activated" value="TRUE"/>
+        </Mode>
+        <Parameters>
+            <ParametersSub name="MCU_SRAM_SIZE" value="393216"/>
+            <ParametersSub name="configCPU_CLOCK_HZ" value="288000000"/>
+            <ParametersSub name="configUSE_RECURSIVE_MUTEXES" value="1"/>
+            <ParametersSub name="TOTAL_HEAP_SIZE" value="65536"/>
+            <ParametersSub name="USE_IDLE_HOOK" value="1"/>
+            <ParametersSub name="USE_TICK_HOOK" value="1"/>
+            <ParametersSub name="CHECK_FOR_STACK_OVERFLOW" value="2"/>
+        </Parameters>
+        <Tasks>
+            <ParametersGroup>
+                <ParametersSub name="TaskName" value="my_task01"/>
+                <ParametersSub name="TaskPriority" value="0"/>
+                <ParametersSub name="TaskStackSize" value="128"/>
+                <ParametersSub name="TaskEntryFunction" value="my_task01_func"/>
+                <ParametersSub name="TaskCodeGenerationOption" value="Default"/>
+                <ParametersSub name="TaskParameters" value="NULL"/>
+                <ParametersSub name="TaskAllocation" value="Dynamic"/>
+                <ParametersSub name="TaskStackBuffer" value="NULL"/>
+                <ParametersSub name="TaskBuffer" value="NULL"/>
+            </ParametersGroup>
+        </Tasks>
+    </FREERTOS>
+    <DMA>
+        <SPI1_TX>
+            <ParametersSub name="Instance" value="DMA1_Channel1"/>
+            <ParametersSub name="PeriphDataAlignment" value="DMA_PERIPHERAL_DATA_WIDTH_HALFWORD"/>
+            <ParametersSub name="MemDataAlignment" value="DMA_MEMORY_DATA_WIDTH_HALFWORD"/>
+            <ParametersSub name="SyncRequestCount" value="1"/>
+            <ParametersSub name="RequestCount" value="1"/>
+            <ParametersSub name="Interrupt_FDT" value="ENABLE"/>
+            <ParametersSub name="Interrupt_HDT" value="ENABLE"/>
+            <ParametersSub name="Interrupt_DTERR" value="ENABLE"/>
+        </SPI1_TX>
+        <USART1_RX>
+            <ParametersSub name="Instance" value="DMA1_Channel2"/>
+            <ParametersSub name="SyncRequestCount" value="1"/>
+            <ParametersSub name="RequestCount" value="1"/>
+            <ParametersSub name="Interrupt_FDT" value="ENABLE"/>
+            <ParametersSub name="Interrupt_HDT" value="ENABLE"/>
+            <ParametersSub name="Interrupt_DTERR" value="ENABLE"/>
+        </USART1_RX>
+    </DMA>
+    <NVIC>
+        <SVC_Handler>1;0;0;0;0;0</SVC_Handler>
+        <PendSV_Handler>1;15;0;1;0;0</PendSV_Handler>
+        <SysTick_Handler>1;15;0;1;0;1</SysTick_Handler>
+        <FLASH_IRQHandler>0;5;0;1;0;0</FLASH_IRQHandler>
+        <CRM_IRQHandler>0;5;0;1;0;0</CRM_IRQHandler>
+        <SPI1_IRQHandler>0;5;0;1;0;0</SPI1_IRQHandler>
+        <USART1_IRQHandler>1;5;0;1;0;1</USART1_IRQHandler>
+        <SDIO1_IRQHandler>0;5;0;1;0;0</SDIO1_IRQHandler>
+        <DMA1_Channel1_IRQHandler>1;5;0;1;0;1</DMA1_Channel1_IRQHandler>
+        <DMA1_Channel2_IRQHandler>1;5;0;1;0;1</DMA1_Channel2_IRQHandler>
+        <FPU_IRQHandler>0;5;0;1;0;0</FPU_IRQHandler>
+        <DMAMUX_IRQHandler>0;5;0;1;0;0</DMAMUX_IRQHandler>
+    </NVIC>
+    <GPIO>
+        <ShowType>1</ShowType>
+        <Signal SignalName="GPIO_Input" PinName="PA3">
+            <Parameters name="GPIO_PullType_Set" value="GPIO_PULL_UP"/>
+            <Parameters name="Label" value="PA3_SW3"/>
+        </Signal>
+        <Signal SignalName="I2S1_WS" PinName="PA4">
+            <Parameters name="Label" value="PA4_CL4344_WS"/>
+        </Signal>
+        <Signal SignalName="I2S1_CK" PinName="PA5">
+            <Parameters name="Label" value="PA5_CL4344_CLK"/>
+        </Signal>
+        <Signal SignalName="I2S1_SD" PinName="PA7">
+            <Parameters name="Label" value="PA7_CL4344_SD"/>
+        </Signal>
+        <Signal SignalName="I2S1_MCK" PinName="PC4">
+            <Parameters name="Label" value="PC4_CL4344_MCK"/>
+        </Signal>
+        <Signal SignalName="GPIO_Output" PinName="PE13">
+            <Parameters name="GPIO_Outputlevel" value="GPIO_OUTPUTLEVEL_HIGH"/>
+            <Parameters name="Label" value="PE13_LED3"/>
+        </Signal>
+        <Signal SignalName="GPIO_Input" PinName="PE14">
+            <Parameters name="Label" value="PE14_SW4"/>
+        </Signal>
+        <Signal SignalName="GPIO_Output" PinName="PD10">
+            <Parameters name="GPIO_Outputlevel" value="GPIO_OUTPUTLEVEL_HIGH"/>
+            <Parameters name="Label" value="PD10_LED4"/>
+        </Signal>
+        <Signal SignalName="SDIO1_D0" PinName="PC8">
+            <Parameters name="Label" value="PC8_SD_CAR_D0"/>
+        </Signal>
+        <Signal SignalName="SDIO1_D1" PinName="PC9">
+            <Parameters name="Label" value="PC9_SD_CAR_D1"/>
+        </Signal>
+        <Signal SignalName="USART1_TX" PinName="PA9">
+            <Parameters name="Label" value="PA9_LOG_TX"/>
+        </Signal>
+        <Signal SignalName="USART1_RX" PinName="PA10">
+            <Parameters name="GPIO_PullType_Set" value="GPIO_PULL_UP"/>
+            <Parameters name="Label" value="PA10_LOG_RX"/>
+        </Signal>
+        <Signal SignalName="SDIO1_D2" PinName="PC10">
+            <Parameters name="Label" value="PC10_SD_CAR_D2"/>
+        </Signal>
+        <Signal SignalName="SDIO1_D3" PinName="PC11">
+            <Parameters name="Label" value="PC11_SD_CAR_D3"/>
+        </Signal>
+        <Signal SignalName="SDIO1_CK" PinName="PC12">
+            <Parameters name="Label" value="PC12_SD_CAR_CLK"/>
+        </Signal>
+        <Signal SignalName="SDIO1_CMD" PinName="PD2">
+            <Parameters name="Label" value="PD2_SD_CAR_CMD"/>
+        </Signal>
+    </GPIO>
+    <ClockConfiguration>
+        <rtcsel>1</rtcsel>
+        <rtcdiv>2</rtcdiv>
+        <hext>24.000000</hext>
+        <pllrcs>0</pllrcs>
+        <pllms>2</pllms>
+        <pllns>96</pllns>
+        <pllfr>4</pllfr>
+        <sclkselect>1</sclkselect>
+        <ahbdiv>1</ahbdiv>
+        <apb1div>2</apb1div>
+        <apb2div>2</apb2div>
+        <usbdiv>6.0</usbdiv>
+        <hicktousb>1</hicktousb>
+        <hicktosclk>0</hicktosclk>
+        <clkout1>0</clkout1>
+        <clkout1div1>1</clkout1div1>
+        <clkout1div2>1</clkout1div2>
+        <clkout2>0</clkout2>
+        <clkout2div1>1</clkout2div1>
+        <clkout2div2>1</clkout2div2>
+        <systicsel>1</systicsel>
+    </ClockConfiguration>
+    <PINInfo>
+        <PinSub pinname="PC14/LEXT_IN" signalname="CRM_LEXT_IN" signaltype="2"/>
+        <PinSub pinname="PC15/LEXT_OUT" signalname="CRM_LEXT_OUT" signaltype="2"/>
+        <PinSub pinname="PH0/HEXT_IN" signalname="CRM_HEXT_IN" signaltype="2"/>
+        <PinSub pinname="PH1/HEXT_OUT" signalname="CRM_HEXT_OUT" signaltype="2"/>
+        <PinSub pinname="PA3" signalname="GPIO_Input" signaltype="3"/>
+        <PinSub pinname="PA4" signalname="I2S1_WS" signaltype="2"/>
+        <PinSub pinname="PA5" signalname="I2S1_CK" signaltype="2"/>
+        <PinSub pinname="PA7" signalname="I2S1_SD" signaltype="2"/>
+        <PinSub pinname="PC4" signalname="I2S1_MCK" signaltype="2"/>
+        <PinSub pinname="PE13" signalname="GPIO_Output" signaltype="3"/>
+        <PinSub pinname="PE14" signalname="GPIO_Input" signaltype="3"/>
+        <PinSub pinname="PD10" signalname="GPIO_Output" signaltype="3"/>
+        <PinSub pinname="PC8" signalname="SDIO1_D0" signaltype="2"/>
+        <PinSub pinname="PC9" signalname="SDIO1_D1" signaltype="2"/>
+        <PinSub pinname="PA9" signalname="USART1_TX" signaltype="2"/>
+        <PinSub pinname="PA10" signalname="USART1_RX" signaltype="2"/>
+        <PinSub pinname="PA13" signalname="DEBUG_JTMS_SWDIO" signaltype="2"/>
+        <PinSub pinname="PA14" signalname="DEBUG_JTCK_SWCLK" signaltype="2"/>
+        <PinSub pinname="PC10" signalname="SDIO1_D2" signaltype="2"/>
+        <PinSub pinname="PC11" signalname="SDIO1_D3" signaltype="2"/>
+        <PinSub pinname="PC12" signalname="SDIO1_CK" signaltype="2"/>
+        <PinSub pinname="PD2" signalname="SDIO1_CMD" signaltype="2"/>
+    </PINInfo>
+    <ProjectInfomation>
+        <ProjectName>18_AT32F435VGT7_Decode</ProjectName>
+        <ProjectLocation>D:/program_CC/18_AT32F435VGT7_Decode/01_Prg</ProjectLocation>
+        <ToolchainIDE>MDK_V5</ToolchainIDE>
+        <ARMCompiler>1</ARMCompiler>
+        <BackupCode>true</BackupCode>
+        <KeepUserCode>true</KeepUserCode>
+        <NotUsedPinAnalog>true</NotUsedPinAnalog>
+        <CodeSplitIP>true</CodeSplitIP>
+        <AddNecessaryFileFlag>true</AddNecessaryFileFlag>
+        <DeletePriviousFiles>true</DeletePriviousFiles>
+        <MinHeapSize>0x200</MinHeapSize>
+        <MinStackSize>0x800</MinStackSize>
+        <UseFirmware>true</UseFirmware>
+        <PackageVersion>V2.2.6</PackageVersion>
+    </ProjectInfomation>
+    <FunctionRankInfo>
+        <RankSub RankNum="1" FixPosFlag="TRUE" FuncName="wk_system_clock_config" InstanceName="CRM" CodeSection="config_system_clock_rtthread" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="2" FixPosFlag="TRUE" FuncName="wk_periph_clock_config" InstanceName="CRM" CodeSection="config periph clock" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="8" FixPosFlag="TRUE" FuncName="wk_nvic_config" InstanceName="NVIC" CodeSection="config nvic" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="9" FixPosFlag="TRUE" FuncName="wk_timebase_init" InstanceName="SYSTEM" CodeSection="config timebase" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="10" FixPosFlag="TRUE" FuncName="wk_gpio_config" InstanceName="GPIO" CodeSection="gpio function" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="101" FixPosFlag="FALSE" FuncName="fatfs_disk_init" InstanceName="FATFS" CodeSection="fatfs_app_init" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="15" FixPosFlag="FALSE" FuncName="wk_dma1_channel1_init" InstanceName="DMA1_Channel1" CodeSection="dma1_channel1_init" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="16" FixPosFlag="FALSE" FuncName="wk_dma1_channel2_init" InstanceName="DMA1_Channel2" CodeSection="dma1_channel2_init" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="47" FixPosFlag="FALSE" FuncName="wk_usart1_init" InstanceName="USART1" CodeSection="usart1 function" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="68" FixPosFlag="FALSE" FuncName="wk_i2s1_init" InstanceName="I2S1" CodeSection="i2s1 function" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="81" FixPosFlag="FALSE" FuncName="wk_sdio1_init" InstanceName="SDIO1" CodeSection="sdio1 function" MainDoNotCallFlag="FALSE"/>
+    </FunctionRankInfo>
+</Root>
