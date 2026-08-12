@@ -60,8 +60,8 @@ extern "C" {
   /* init dma1 channel1 */
   void wk_dma1_channel1_init(void);
 
-  /* init dma1 channel2 */
-  void wk_dma1_channel2_init(void);
+  /* init dma1 channel3 */
+  void wk_dma1_channel3_init(void);
 
   /* config dma channel transfer parameter */
   /* user need to modify parameters memory_base_addr and buffer_size */

@@ -206,7 +206,7 @@ void freertos_task_create(void)
   /* create my_task01 task */
   xTaskCreate(my_task01_func,
               "my_task01",
-              256,
+              128,
               NULL,
               0,
               &my_task01_handle);

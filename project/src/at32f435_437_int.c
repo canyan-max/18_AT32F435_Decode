@@ -215,27 +215,43 @@ void USART1_IRQHandler(void)
 
   /* add user code end USART1_IRQ 0 */
 
-  if((usart_interrupt_flag_get(USART1, USART_NERR_FLAG) != RESET) || \
-    (usart_interrupt_flag_get(USART1, USART_ROERR_FLAG) != RESET) || \
-    (usart_interrupt_flag_get(USART1, USART_FERR_FLAG) != RESET))
-  {
-    /* add user code begin USART1_USART_NERR_FLAG, USART_ROERR_FLAG or USART_FERR_FLAG */
-    /* clear flag */
-    usart_flag_clear(USART1, USART_NERR_FLAG | USART_ROERR_FLAG | USART_FERR_FLAG);
-    /* add user code end  USART1_USART_NERR_FLAG, USART_ROERR_FLAG or USART_FERR_FLAG */ 
-  }
-
-  if(usart_interrupt_flag_get(USART1, USART_IDLEF_FLAG) != RESET)
-  {
-    /* add user code begin USART1_USART_IDLEF_FLAG */
-    /* clear flag */
-    usart_flag_clear(USART1, USART_IDLEF_FLAG);
-    /* add user code end USART1_USART_IDLEF_FLAG */ 
-  }
-
   /* add user code begin USART1_IRQ 1 */
 
   /* add user code end USART1_IRQ 1 */
+}
+
+/**
+  * @brief  this function handles USART2 handler.
+  * @param  none
+  * @retval none
+  */
+void USART2_IRQHandler(void)
+{
+  /* add user code begin USART2_IRQ 0 */
+
+  /* add user code end USART2_IRQ 0 */
+
+  if((usart_interrupt_flag_get(USART2, USART_NERR_FLAG) != RESET) || \
+    (usart_interrupt_flag_get(USART2, USART_ROERR_FLAG) != RESET) || \
+    (usart_interrupt_flag_get(USART2, USART_FERR_FLAG) != RESET))
+  {
+    /* add user code begin USART2_USART_NERR_FLAG, USART_ROERR_FLAG or USART_FERR_FLAG */
+    /* clear flag */
+    usart_flag_clear(USART2, USART_NERR_FLAG | USART_ROERR_FLAG | USART_FERR_FLAG);
+    /* add user code end  USART2_USART_NERR_FLAG, USART_ROERR_FLAG or USART_FERR_FLAG */ 
+  }
+
+  if(usart_interrupt_flag_get(USART2, USART_IDLEF_FLAG) != RESET)
+  {
+    /* add user code begin USART2_USART_IDLEF_FLAG */
+    /* clear flag */
+    usart_flag_clear(USART2, USART_IDLEF_FLAG);
+    /* add user code end USART2_USART_IDLEF_FLAG */ 
+  }
+
+  /* add user code begin USART2_IRQ 1 */
+
+  /* add user code end USART2_IRQ 1 */
 }
 
 /**
@@ -279,43 +295,43 @@ void DMA1_Channel1_IRQHandler(void)
 }
 
 /**
-  * @brief  this function handles DMA1 Channel 2 handler.
+  * @brief  this function handles DMA1 Channel 3 handler.
   * @param  none
   * @retval none
   */
-void DMA1_Channel2_IRQHandler(void)
+void DMA1_Channel3_IRQHandler(void)
 {
-  /* add user code begin DMA1_Channel2_IRQ 0 */
+  /* add user code begin DMA1_Channel3_IRQ 0 */
 
-  /* add user code end DMA1_Channel2_IRQ 0 */
+  /* add user code end DMA1_Channel3_IRQ 0 */
 
-  if(dma_interrupt_flag_get(DMA1_FDT2_FLAG) != RESET)
+  if(dma_interrupt_flag_get(DMA1_FDT3_FLAG) != RESET)
   {   
-    /* add user code begin DMA1_FDT2_FLAG */
+    /* add user code begin DMA1_FDT3_FLAG */
     /* handle full data transfer and clear flag */
-    dma_flag_clear(DMA1_FDT2_FLAG);
-    /* add user code end DMA1_FDT2_FLAG */ 
+    dma_flag_clear(DMA1_FDT3_FLAG);
+    /* add user code end DMA1_FDT3_FLAG */ 
   }
 
-  if(dma_interrupt_flag_get(DMA1_HDT2_FLAG) != RESET)
+  if(dma_interrupt_flag_get(DMA1_HDT3_FLAG) != RESET)
   {   
-    /* add user code begin DMA1_HDT2_FLAG */
+    /* add user code begin DMA1_HDT3_FLAG */
     /* handle half data transfer and clear flag */
-    dma_flag_clear(DMA1_HDT2_FLAG);
-    /* add user code end DMA1_HDT2_FLAG */ 
+    dma_flag_clear(DMA1_HDT3_FLAG);
+    /* add user code end DMA1_HDT3_FLAG */ 
   }
 
-  if(dma_interrupt_flag_get(DMA1_DTERR2_FLAG) != RESET)
+  if(dma_interrupt_flag_get(DMA1_DTERR3_FLAG) != RESET)
   {   
-    /* add user code begin DMA1_DTERR2_FLAG */
+    /* add user code begin DMA1_DTERR3_FLAG */
     /* handle error transfer and clear flag */
-    dma_flag_clear(DMA1_DTERR2_FLAG);
-    /* add user code end DMA1_DTERR2_FLAG */ 
+    dma_flag_clear(DMA1_DTERR3_FLAG);
+    /* add user code end DMA1_DTERR3_FLAG */ 
   }
 
-  /* add user code begin DMA1_Channel2_IRQ 1 */
+  /* add user code begin DMA1_Channel3_IRQ 1 */
 
-  /* add user code end DMA1_Channel2_IRQ 1 */
+  /* add user code end DMA1_Channel3_IRQ 1 */
 }
 
 /**

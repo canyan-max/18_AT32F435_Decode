@@ -74,19 +74,19 @@ void wk_dma1_channel1_init(void)
 }
 
 /**
-  * @brief  init dma1 channel2 for "usart1_rx"
+  * @brief  init dma1 channel3 for "usart2_rx"
   * @param  none
   * @retval none
   */
-void wk_dma1_channel2_init(void)
+void wk_dma1_channel3_init(void)
 {
-  /* add user code begin dma1_channel2 0 */
+  /* add user code begin dma1_channel3 0 */
 
-  /* add user code end dma1_channel2 0 */
+  /* add user code end dma1_channel3 0 */
 
   dma_init_type dma_init_struct;
 
-  dma_reset(DMA1_CHANNEL2);
+  dma_reset(DMA1_CHANNEL3);
   dma_default_para_init(&dma_init_struct);
   dma_init_struct.direction = DMA_DIR_PERIPHERAL_TO_MEMORY;
   dma_init_struct.memory_data_width = DMA_MEMORY_DATA_WIDTH_BYTE;
@@ -94,25 +94,25 @@ void wk_dma1_channel2_init(void)
   dma_init_struct.peripheral_data_width = DMA_PERIPHERAL_DATA_WIDTH_BYTE;
   dma_init_struct.peripheral_inc_enable = FALSE;
   dma_init_struct.priority = DMA_PRIORITY_LOW;
-  dma_init_struct.loop_mode_enable = FALSE;
-  dma_init(DMA1_CHANNEL2, &dma_init_struct);
+  dma_init_struct.loop_mode_enable = TRUE;
+  dma_init(DMA1_CHANNEL3, &dma_init_struct);
 
   /* dmamux function enable */
   dmamux_enable(DMA1, TRUE);
-  dmamux_init(DMA1MUX_CHANNEL2, DMAMUX_DMAREQ_ID_USART1_RX);
+  dmamux_init(DMA1MUX_CHANNEL3, DMAMUX_DMAREQ_ID_USART2_RX);
 
-  /* enable dma1 channel2 full data transfer interrupt */
-  dma_interrupt_enable(DMA1_CHANNEL2, DMA_FDT_INT, TRUE);
+  /* enable dma1 channel3 full data transfer interrupt */
+  dma_interrupt_enable(DMA1_CHANNEL3, DMA_FDT_INT, TRUE);
 
-  /* enable dma1 channel2 half data transfer interrupt */
-  dma_interrupt_enable(DMA1_CHANNEL2, DMA_HDT_INT, TRUE);
+  /* enable dma1 channel3 half data transfer interrupt */
+  dma_interrupt_enable(DMA1_CHANNEL3, DMA_HDT_INT, TRUE);
 
-  /* enable dma1 channel2 error transfer interrupt */
-  dma_interrupt_enable(DMA1_CHANNEL2, DMA_DTERR_INT, TRUE);
+  /* enable dma1 channel3 error transfer interrupt */
+  dma_interrupt_enable(DMA1_CHANNEL3, DMA_DTERR_INT, TRUE);
 
-  /* add user code begin dma1_channel2 1 */
+  /* add user code begin dma1_channel3 1 */
 
-  /* add user code end dma1_channel2 1 */
+  /* add user code end dma1_channel3 1 */
 }
 
 /**

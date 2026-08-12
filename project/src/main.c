@@ -111,17 +111,6 @@ int main(void)
                         DMA1_CHANNEL1_BUFFER_SIZE);
   dma_channel_enable(DMA1_CHANNEL1, TRUE);
 
-  /* init dma1 channel2 */
-  wk_dma1_channel2_init();
-  /* config dma channel transfer parameter */
-  /* user need to modify define values DMAx_CHANNELy_XXX_BASE_ADDR 
-     and DMAx_CHANNELy_BUFFER_SIZE in at32xxx_wk_config.h */
-  wk_dma_channel_config(DMA1_CHANNEL2, 
-                        (uint32_t)&USART1->dt, 
-                        DMA1_CHANNEL2_MEMORY_BASE_ADDR, 
-                        DMA1_CHANNEL2_BUFFER_SIZE);
-  dma_channel_enable(DMA1_CHANNEL2, TRUE);
-
   /* init usart1 function. */
   wk_usart1_init();
 
@@ -130,6 +119,20 @@ int main(void)
 
   /* init sdio1 function. */
   wk_sdio1_init();
+
+  /* init dma1 channel3 */
+  wk_dma1_channel3_init();
+  /* config dma channel transfer parameter */
+  /* user need to modify define values DMAx_CHANNELy_XXX_BASE_ADDR 
+     and DMAx_CHANNELy_BUFFER_SIZE in at32xxx_wk_config.h */
+  wk_dma_channel_config(DMA1_CHANNEL3, 
+                        (uint32_t)&USART2->dt, 
+                        DMA1_CHANNEL3_MEMORY_BASE_ADDR, 
+                        DMA1_CHANNEL3_BUFFER_SIZE);
+  dma_channel_enable(DMA1_CHANNEL3, TRUE);
+
+  /* init usart2 function. */
+  wk_usart2_init();
 
   /* add user code begin 2 */
 
