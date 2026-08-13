@@ -31,6 +31,7 @@
 
 /* private includes ----------------------------------------------------------*/
 /* add user code begin private includes */
+#include "plat_uart.h"
 
 /* add user code end private includes */
 
@@ -228,6 +229,7 @@ void USART1_IRQHandler(void)
 void USART2_IRQHandler(void)
 {
   /* add user code begin USART2_IRQ 0 */
+  plat_uart_rx_irq_handler(PLAT_UART_PROTO_1);
 
   /* add user code end USART2_IRQ 0 */
 
@@ -302,6 +304,7 @@ void DMA1_Channel1_IRQHandler(void)
 void DMA1_Channel3_IRQHandler(void)
 {
   /* add user code begin DMA1_Channel3_IRQ 0 */
+  plat_uart_rx_dma_irq_handler(PLAT_UART_PROTO_1);
 
   /* add user code end DMA1_Channel3_IRQ 0 */
 

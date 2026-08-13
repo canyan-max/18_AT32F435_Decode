@@ -8,99 +8,79 @@
  */
 
 /* Includes -----------------------------------------------------------------*/
+#include <stddef.h>
 #include "plat_gpio.h"
 #include "wk_gpio.h"
 /* define   -----------------------------------------------------------------*/
 
 /* typedef ------------------------------------------------------------------*/
+typedef struct AT32F435_GPIO_CFG_T
+{
+    gpio_type *p_port;
+    uint16_t   pin;
+} at32f435_gpio_cfg_t;
 
 /* variables ----------------------------------------------------------------*/
+static const at32f435_gpio_cfg_t gpio_cfg[PLAT_GPIO_NUM] =
+{
+    {PA3_SW3_GPIO_PORT, PA3_SW3_PIN},
+    {PE14_SW4_GPIO_PORT, PE14_SW4_PIN},
+    {PD10_LED3_GPIO_PORT, PD10_LED3_PIN},
+    {PE15_LED4_GPIO_PORT, PE15_LED4_PIN}
+};
 
 /* private  functions  ------------------------------------------------------*/
-static gpio_type *at32f4x_gpio_get_port(plat_gpio_port_t port)
+static const at32f435_gpio_cfg_t *at32f435_gpio_get_cfg(plat_gpio_id_t id)
 {
-    switch(port)
+    if((uint32_t)id >= (uint32_t)PLAT_GPIO_NUM)
     {
-        case PLAT_GPIO_PORT_A:
-        {
-            return GPIOA;
-        }
-        case PLAT_GPIO_PORT_B:
-        {
-            return GPIOB;
-        }
-        case PLAT_GPIO_PORT_C:
-        {
-            return GPIOC;
-        }
-        case PLAT_GPIO_PORT_D:
-        {
-            return GPIOD;
-        }
-        case PLAT_GPIO_PORT_E:
-        {
-            return GPIOE;
-        }
-        case PLAT_GPIO_PORT_F:
-        {
-            return GPIOF;
-        }
-        case PLAT_GPIO_PORT_G:
-        {
-            return GPIOG;
-        }
-        case PLAT_GPIO_PORT_H:
-        {
-            return GPIOH;
-        }
-        default:
-        {
-            return NULL;
-        }
+        return NULL;
     }
-}
-static uint16_t at32f4x_gpio_get_pin(uint8_t pin)
-{
-    return (uint16_t)(1u << pin);
+
+    return &gpio_cfg[id];
 }
 /* exported functions -------------------------------------------------------*/
-platform_err_t
-plat_gpio_write(plat_gpio_port_t port, uint8_t pin, plat_gpio_state_t state)
+platform_err_t plat_gpio_write(plat_gpio_id_t id, plat_gpio_state_t state)
 {
-    gpio_type *p_gpio = at32f4x_gpio_get_port(port);
-    uint16_t pin_num = at32f4x_gpio_get_pin(pin);
-    confirm_state pin_state = (PLAT_GPIO_SET == state) ? TRUE:FALSE;
-    if((NULL == p_gpio) || (15u < pin))
+    const at32f435_gpio_cfg_t *p_cfg = at32f435_gpio_get_cfg(id);
+    confirm_state pin_state;
+
+    if((NULL == p_cfg) ||
+       ((PLAT_GPIO_RESET != state) && (PLAT_GPIO_SET != state)))
     {
         return PLATFORM_ERR_PARAM;
     }
-    gpio_bits_write(p_gpio, pin_num,pin_state);
+
+    pin_state = (PLAT_GPIO_SET == state) ? TRUE : FALSE;
+    gpio_bits_write(p_cfg->p_port, p_cfg->pin, pin_state);
     return PLATFORM_ERR_OK;
 }
 
-platform_err_t plat_gpio_toggle(plat_gpio_port_t port, uint8_t pin)
+platform_err_t plat_gpio_toggle(plat_gpio_id_t id)
 {
-    gpio_type *p_gpio = at32f4x_gpio_get_port(port);
-    uint16_t pin_num = at32f4x_gpio_get_pin(pin);
-    if((NULL == p_gpio) || (15u < pin))
+    const at32f435_gpio_cfg_t *p_cfg = at32f435_gpio_get_cfg(id);
+
+    if(NULL == p_cfg)
     {
         return PLATFORM_ERR_PARAM;
     }
-    gpio_bits_toggle(p_gpio, pin_num);
+
+    gpio_bits_toggle(p_cfg->p_port, p_cfg->pin);
     return PLATFORM_ERR_OK;
 }
 
-platform_err_t
-plat_gpio_read(plat_gpio_port_t port, uint8_t pin, plat_gpio_state_t *p_state)
+platform_err_t plat_gpio_read(plat_gpio_id_t id, plat_gpio_state_t *p_state)
 {
-    gpio_type *p_gpio = at32f4x_gpio_get_port(port);
-    uint16_t pin_num = at32f4x_gpio_get_pin(pin);
-    if((NULL == p_gpio) || (15u < pin)||NULL == p_state)
+    const at32f435_gpio_cfg_t *p_cfg = at32f435_gpio_get_cfg(id);
+    flag_status ret;
+
+    if((NULL == p_cfg) || (NULL == p_state))
     {
         return PLATFORM_ERR_PARAM;
     }
-    flag_status ret = gpio_input_data_bit_read(p_gpio, pin_num);
-    *p_state = (RESET == ret) ? PLAT_GPIO_RESET:PLAT_GPIO_SET;
+
+    ret = gpio_input_data_bit_read(p_cfg->p_port, p_cfg->pin);
+    *p_state = (RESET == ret) ? PLAT_GPIO_RESET : PLAT_GPIO_SET;
     return PLATFORM_ERR_OK;
 }
 

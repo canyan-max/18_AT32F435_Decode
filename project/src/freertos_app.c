@@ -11,12 +11,14 @@
 
 /* private includes ----------------------------------------------------------*/
 /* add user code begin private includes */
-#include "stdio.h"
+#include  "project_config.h"
 #ifdef USE_DEBUG_LOG
 #include  "plat_log.h"
-#include  "ff.h"
+#include  "sd_file_service.h"
 #endif // end of 
 #include  "plat_gpio.h"
+#include  "plat_uart.h"
+#include  "proto_files.h"
 #include  "wk_gpio.h"
 /* add user code end private includes */
 
@@ -27,9 +29,6 @@
 
 /* private define ------------------------------------------------------------*/
 /* add user code begin private define */
-#define SD_LOG_FILE_PATH       "0:/mp3log.txt"
-#define SD_READ_BUFFER_SIZE    128U
-
 /* add user code end private define */
 
 /* private macro -------------------------------------------------------------*/
@@ -39,79 +38,134 @@
 
 /* private variables ---------------------------------------------------------*/
 /* add user code begin private variables */
-#ifdef USE_DEBUG_LOG
-static FATFS sd_file_system;
-static char sd_read_buffer[SD_READ_BUFFER_SIZE + 1U];
-#endif
+static uint8_t uart2_fifo_buffer[CONFIG_PROTO_UART_RX_FIFO_SIZE];
+static uint8_t uart2_read_buffer[CONFIG_PROTO_UART_READ_SIZE];
+static proto_files_parser_t proto_files_parser;
+static volatile uint32_t uart2_rx_events;
 
 /* add user code end private variables */
 
 /* private function prototypes --------------------------------------------*/
 /* add user code begin function prototypes */
-#ifdef USE_DEBUG_LOG
-static void sd_file_log_output(void);
-#endif
+static void uart2_rx_callback(plat_uart_id_t       id,
+                              plat_uart_rx_event_t event,
+                              uint16_t             size);
+static void uart2_proto_feed(const uint8_t *p_data, uint16_t size);
 
 /* add user code end function prototypes */
 
 /* private user code ---------------------------------------------------------*/
 /* add user code begin 0 */
-#ifdef USE_DEBUG_LOG
-static void sd_file_log_output(void)
+static void uart2_test_send(const uint8_t *p_data, uint16_t size)
 {
-    FIL file;
-    FRESULT result;
-    UINT bytes_read;
+    (void)plat_uart_send(PLAT_UART_PROTO_1, p_data, size, 100U);
+}
 
-    result = f_mount(&sd_file_system, "0:", 1U);
-    if (result != FR_OK)
+static void uart2_proto_error_send(proto_files_ret_t error)
+{
+    static const uint8_t general_error[] = "PROTO:ERR\r\n";
+    static const uint8_t packnum_error[] = "PROTO:PACKNUM_ERR\r\n";
+    static const uint8_t crc_error[] = "PROTO:CRC_ERR\r\n";
+    static const uint8_t head_error[] = "PROTO:HEAD_ERR\r\n";
+
+    switch(error)
     {
-        plat_log_e("SD mount failed, FatFs error=%u", (unsigned int)result);
-        return;
-    }
-
-    result = f_open(&file, SD_LOG_FILE_PATH, FA_READ);
-    if (result != FR_OK)
-    {
-        plat_log_e("SD open %s failed, FatFs error=%u",
-                   SD_LOG_FILE_PATH,
-                   (unsigned int)result);
-        return;
-    }
-
-    plat_log_i("SD read %s, size=%lu bytes",
-               SD_LOG_FILE_PATH,
-               (unsigned long)f_size(&file));
-
-    do
-    {
-        result = f_read(&file,
-                        sd_read_buffer,
-                        (UINT)SD_READ_BUFFER_SIZE,
-                        &bytes_read);
-        if (result != FR_OK)
+        case PROTO_FILE_RET_ERR:
         {
-            plat_log_e("SD read failed, FatFs error=%u", (unsigned int)result);
+            uart2_test_send(general_error,
+                            (uint16_t)(sizeof(general_error) - 1U));
             break;
         }
-
-        if (bytes_read > 0U)
+        case PROTO_FILE_RET_PACKNUM_ERR:
         {
-            sd_read_buffer[bytes_read] = '\0';
-            plat_log_i("%s", sd_read_buffer);
+            uart2_test_send(packnum_error,
+                            (uint16_t)(sizeof(packnum_error) - 1U));
+            break;
         }
-    } while (bytes_read == (UINT)SD_READ_BUFFER_SIZE);
-
-    result = f_close(&file);
-    if (result != FR_OK)
-    {
-        plat_log_e("SD close failed, FatFs error=%u", (unsigned int)result);
-        return;
+        case PROTO_FILE_RET_CRC_ERR:
+        {
+            uart2_test_send(crc_error,
+                            (uint16_t)(sizeof(crc_error) - 1U));
+            break;
+        }
+        case PROTO_FILE_RET_HEAD_ERR:
+        {
+            uart2_test_send(head_error,
+                            (uint16_t)(sizeof(head_error) - 1U));
+            break;
+        }
+        case PROTO_FILE_RET_OK:
+        default:
+        {
+            break;
+        }
     }
-
-    plat_log_i("SD file output complete");
 }
-#endif
+
+static void uart2_proto_feed(const uint8_t *p_data, uint16_t size)
+{
+    static const uint8_t handshake_ok[] = "PROTO:READY\r\n";
+    static const uint8_t info_ok[] = "PROTO:INFO_OK\r\n";
+    static const uint8_t data_ok[] = "PROTO:DATA_OK\r\n";
+    static const uint8_t end_ok[] = "PROTO:END_OK\r\n";
+    proto_files_state_t previous_state;
+    proto_files_ret_t ret;
+    uint16_t previous_idx;
+    uint16_t index;
+
+    for(index = 0U; index < size; index++)
+    {
+        previous_state = proto_files_parser.state;
+        previous_idx = proto_files_parser.idx;
+        ret = proto_files_feed(&proto_files_parser, p_data[index]);
+        if(PROTO_FILE_RET_OK != ret)
+        {
+            uart2_proto_error_send(ret);
+            continue;
+        }
+
+        if((PROTO_FILE_IDLE == previous_state) &&
+           (PROTO_FILE_RECEIVE_FILE_INFO == proto_files_parser.state))
+        {
+            uart2_test_send(handshake_ok,
+                            (uint16_t)(sizeof(handshake_ok) - 1U));
+        }
+        else if((PROTO_FILE_RECEIVE_FILE_INFO == previous_state) &&
+                (PROTO_FILE_RECEIVE_DATA_INFO == proto_files_parser.state))
+        {
+            uart2_test_send(info_ok, (uint16_t)(sizeof(info_ok) - 1U));
+        }
+        else if((PROTO_FILE_RECEIVE_DATA_INFO == previous_state) &&
+                (PROTO_FILE_RECEIVE_DATA_INFO == proto_files_parser.state) &&
+                (previous_idx > 0U) &&
+                (0U == proto_files_parser.idx))
+        {
+            uart2_test_send(data_ok, (uint16_t)(sizeof(data_ok) - 1U));
+        }
+        else if((PROTO_FILE_RECEIVE_END_SESSION == previous_state) &&
+                (PROTO_FILE_IDLE == proto_files_parser.state))
+        {
+            uart2_test_send(end_ok, (uint16_t)(sizeof(end_ok) - 1U));
+        }
+        else
+        {
+            /* The current protocol frame is still accumulating. */
+        }
+    }
+}
+
+static void uart2_rx_callback(plat_uart_id_t       id,
+                              plat_uart_rx_event_t event,
+                              uint16_t             size)
+{
+    BaseType_t higher_priority_task_woken = pdFALSE;
+
+    (void)id;
+    (void)size;
+    uart2_rx_events |= (uint32_t)event;
+    vTaskNotifyGiveFromISR(my_task01_handle, &higher_priority_task_woken);
+    portYIELD_FROM_ISR(higher_priority_task_woken);
+}
 
 /* add user code end 0 */
 
@@ -247,6 +301,11 @@ void wk_freertos_init(void)
 void my_task01_func(void *pvParameters)
 {
   /* add user code begin my_task01_func 0 */
+    static const uint8_t rx_ready[] = "UART2:RX_READY\r\n";
+    static const uint8_t rx_init_error[] = "UART2:RX_INIT_ERR\r\n";
+    static const uint8_t rx_overflow[] = "UART2:RX_OVERFLOW\r\n";
+    static const uint8_t rx_error[] = "UART2:RX_ERROR\r\n";
+    platform_err_t uart_ret;
     ((void)pvParameters);
 #ifdef USE_DEBUG_LOG    
     platform_err_t ret = plat_log_init();
@@ -256,9 +315,36 @@ void my_task01_func(void *pvParameters)
     }
     else
     {
-        sd_file_log_output();
+        ret = sd_file_service_init();
+        if(PLATFORM_ERR_OK != ret)
+        {
+            plat_log_e("SD file service init failed");
+        }
+        else
+        {
+            ret = sd_file_service_dump(CONFIG_SD_TEST_FILE_PATH,
+                                       CONFIG_SD_TEST_DUMP_SIZE);
+            if(PLATFORM_ERR_OK != ret)
+            {
+                plat_log_e("SD file dump failed");
+            }
+        }
     }
 #endif     
+    (void)proto_files_init(&proto_files_parser);
+    (void)plat_uart_set_rx_callback(PLAT_UART_PROTO_1, uart2_rx_callback);
+    uart_ret = plat_uart_receive_start(PLAT_UART_PROTO_1,
+                                       uart2_fifo_buffer,
+                                       CONFIG_PROTO_UART_RX_FIFO_SIZE);
+    if(PLATFORM_ERR_OK != uart_ret)
+    {
+        uart2_test_send(rx_init_error,
+                        (uint16_t)(sizeof(rx_init_error) - 1U));
+    }
+    else
+    {
+        uart2_test_send(rx_ready, (uint16_t)(sizeof(rx_ready) - 1U));
+    }
   /* add user code end my_task01_func 0 */
 
   /* add user code begin my_task01_func 2 */
@@ -269,13 +355,39 @@ void my_task01_func(void *pvParameters)
   while(1)
   {
   /* add user code begin my_task01_func 1 */
-#ifdef USE_DEBUG_LOG    
-    plat_log_i("logger task is run");
-#endif   
+    uint32_t event_flags;
+    uint16_t read_size;
 
-    plat_gpio_toggle(PLAT_GPIO_PORT_D, 10U);
-    plat_gpio_toggle(PLAT_GPIO_PORT_E, 15U);
-    vTaskDelay(10000);
+    (void)ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    taskENTER_CRITICAL();
+    event_flags = uart2_rx_events;
+    uart2_rx_events = 0U;
+    taskEXIT_CRITICAL();
+
+    if(0U != (event_flags & (uint32_t)PLAT_UART_RX_EVENT_OVERFLOW))
+    {
+        (void)proto_files_init(&proto_files_parser);
+        uart2_test_send(rx_overflow,
+                        (uint16_t)(sizeof(rx_overflow) - 1U));
+    }
+    if(0U != (event_flags & (uint32_t)PLAT_UART_RX_EVENT_ERROR))
+    {
+        (void)proto_files_init(&proto_files_parser);
+        uart2_test_send(rx_error, (uint16_t)(sizeof(rx_error) - 1U));
+    }
+
+    do
+    {
+        read_size = 0U;
+        uart_ret = plat_uart_read(PLAT_UART_PROTO_1,
+                                  uart2_read_buffer,
+                                  CONFIG_PROTO_UART_READ_SIZE,
+                                  &read_size);
+        if((PLATFORM_ERR_OK == uart_ret) && (read_size > 0U))
+        {
+            uart2_proto_feed(uart2_read_buffer, read_size);
+        }
+    } while((PLATFORM_ERR_OK == uart_ret) && (read_size > 0U));
   /* add user code end my_task01_func 1 */
   }
 }

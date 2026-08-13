@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>AT32F435VGT7, USE_STDPERIPH_DRIVER, USE_DEBUG_LOG</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;..\..\03_Platform\bsp;..\..\03_Platform\comm;..\..\03_Platform\mcu_interface;..\..\04_Impl\mcu_attain;..\..\00_Config;..\..\08_Component\EasyLog\Inc;..\..\08_Component\Kfifo;..\..\08_Component\Minimp3;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
+              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;..\..\03_Platform\bsp;..\..\03_Platform\comm;..\..\03_Platform\mcu_interface;..\..\04_Impl\mcu_attain;..\..\00_Config;..\..\02_Service;..\..\08_Component\EasyLog\Inc;..\..\08_Component\Kfifo;..\..\08_Component\Minimp3;..\..\08_Component\Protocol;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -610,10 +610,32 @@
           </Files>
         </Group>
         <Group>
+          <GroupName>00_Config</GroupName>
+          <Files>
+            <File>
+              <FileName>project_config.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\00_Config\project_config.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
           <GroupName>01_App</GroupName>
         </Group>
         <Group>
           <GroupName>02_Service</GroupName>
+          <Files>
+            <File>
+              <FileName>sd_file_service.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\02_Service\sd_file_service.c</FilePath>
+            </File>
+            <File>
+              <FileName>sd_file_service.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\02_Service\sd_file_service.h</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>03_Platform/comm</GroupName>
@@ -715,6 +737,11 @@
               <FileName>elog_utils.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\08_Component\EasyLog\Src\elog_utils.c</FilePath>
+            </File>
+            <File>
+              <FileName>proto_files.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\08_Component\Protocol\proto_files.c</FilePath>
             </File>
           </Files>
         </Group>
