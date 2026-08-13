@@ -48,8 +48,11 @@
 | 任务 | 必须读取 |
 | --- | --- |
 | 引脚、时钟、DMA、外设配置 | `.agents/外设资源.md` |
-| 驱动、分层、接口或文件归属 | `.agents/驱动架构.md` |
+| 驱动选路、总体分层或文件归属 | `.agents/驱动架构.md` |
+| MCU 片上外设、`plat_*`、资源映射、DMA 或 IRQ | `.agents/MCU平台驱动架构.md` |
+| MCU 外部芯片、BSP、Device、协议或信号契约 | `.agents/外部设备驱动架构.md` |
+| 同时涉及 MCU 外设与外部芯片 | 上述两份专题架构文档均需读取 |
 | 新增或修改项目自有代码 | `.agents/编码规范文档.md` |
 | 新建、迁移或重组 Keil 分层工程 | `.agents/skills/generate-mcu-keil-mdk-project/SKILL.md` |
 
-目录职责、依赖方向、ops 使用条件、ID 设计、初始化和中断边界以 `.agents/驱动架构.md` 为准，并以当前代码和 Keil 工程配置作为最终事实。
+`.agents/驱动架构.md` 只负责选路和跨层公共规则；MCU Platform 与 External Device 的具体规则分别以对应专题文档为准，并以当前代码和 Keil 工程配置作为最终事实。

@@ -1,4 +1,4 @@
 interface:
-  display_name: "MCU Keil MDK Project Generator"
-  short_description: "Generate portable layered Keil MDK MCU project skeletons."
-  default_prompt: "Use $generate-mcu-keil-mdk-project to create a portable layered Keil MDK project skeleton."
+  display_name: "MCU Keil MDK Integration"
+  short_description: "Integrate layered firmware sources into Keil MDK projects"
+  default_prompt: "Use $generate-mcu-keil-mdk-project to integrate already-designed firmware sources into a Keil MDK project and verify the build."

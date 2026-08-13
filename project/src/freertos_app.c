@@ -12,9 +12,9 @@
 /* private includes ----------------------------------------------------------*/
 /* add user code begin private includes */
 #include  "project_config.h"
+#include  "app_audio_player.h"
 #ifdef USE_DEBUG_LOG
 #include  "plat_log.h"
-#include  "sd_file_service.h"
 #endif // end of 
 #include  "plat_gpio.h"
 #include  "plat_uart.h"
@@ -283,7 +283,7 @@ void wk_freertos_init(void)
   freertos_task_create();
 	
   /* add user code begin freertos_init 1 */
-
+  (void)app_audio_player_task_create();
   /* add user code end freertos_init 1 */
 
   /* exit critical */
@@ -312,23 +312,6 @@ void my_task01_func(void *pvParameters)
     if(PLATFORM_ERR_OK != ret) 
     {
         plat_log_e("logger sevice is err");
-    }
-    else
-    {
-        ret = sd_file_service_init();
-        if(PLATFORM_ERR_OK != ret)
-        {
-            plat_log_e("SD file service init failed");
-        }
-        else
-        {
-            ret = sd_file_service_dump(CONFIG_SD_TEST_FILE_PATH,
-                                       CONFIG_SD_TEST_DUMP_SIZE);
-            if(PLATFORM_ERR_OK != ret)
-            {
-                plat_log_e("SD file dump failed");
-            }
-        }
     }
 #endif     
     (void)proto_files_init(&proto_files_parser);

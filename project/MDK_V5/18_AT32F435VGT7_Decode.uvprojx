@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>AT32F435VGT7, USE_STDPERIPH_DRIVER, USE_DEBUG_LOG</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;..\..\03_Platform\bsp;..\..\03_Platform\comm;..\..\03_Platform\mcu_interface;..\..\04_Impl\mcu_attain;..\..\00_Config;..\..\02_Service;..\..\08_Component\EasyLog\Inc;..\..\08_Component\Kfifo;..\..\08_Component\Minimp3;..\..\08_Component\Protocol;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
+              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;..\..\03_Platform\bsp;..\..\03_Platform\comm;..\..\03_Platform\mcu_interface;..\..\04_Impl\mcu_attain;..\..\00_Config;..\..\01_App;..\..\02_Service;..\..\08_Component\EasyLog\Inc;..\..\08_Component\Kfifo;..\..\08_Component\Minimp3;..\..\08_Component\Protocol;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -621,6 +621,18 @@
         </Group>
         <Group>
           <GroupName>01_App</GroupName>
+          <Files>
+            <File>
+              <FileName>app_audio_player.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\01_App\app_audio_player.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_audio_player.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\01_App\app_audio_player.h</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>02_Service</GroupName>
@@ -634,6 +646,16 @@
               <FileName>sd_file_service.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\02_Service\sd_file_service.h</FilePath>
+            </File>
+            <File>
+              <FileName>audio_player_service.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\02_Service\audio_player_service.c</FilePath>
+            </File>
+            <File>
+              <FileName>audio_player_service.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\02_Service\audio_player_service.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -649,6 +671,18 @@
         </Group>
         <Group>
           <GroupName>03_Platform/bsp</GroupName>
+          <Files>
+            <File>
+              <FileName>bsp_cs4344.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\03_Platform\bsp\bsp_cs4344.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_cs4344.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\03_Platform\bsp\bsp_cs4344.h</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>03_Platform/interface</GroupName>
@@ -672,6 +706,11 @@
               <FileName>plat_uart.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\03_Platform\mcu_interface\plat_uart.h</FilePath>
+            </File>
+            <File>
+              <FileName>plat_i2s.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\03_Platform\mcu_interface\plat_i2s.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -698,6 +737,11 @@
               <FileType>1</FileType>
               <FilePath>..\..\04_Impl\mcu_attain\at32f435_uart.c</FilePath>
             </File>
+            <File>
+              <FileName>at32f435_i2s.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\04_Impl\mcu_attain\at32f435_i2s.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -707,6 +751,11 @@
               <FileName>minimp3.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\08_Component\Minimp3\minimp3.h</FilePath>
+            </File>
+            <File>
+              <FileName>minimp3.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\08_Component\Minimp3\minimp3.c</FilePath>
             </File>
             <File>
               <FileName>kfifo.c</FileName>

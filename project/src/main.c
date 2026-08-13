@@ -135,6 +135,9 @@ int main(void)
   wk_usart2_init();
 
   /* add user code begin 2 */
+  /* Playback service owns the I2S DMA start after its buffers are ready. */
+  dma_channel_enable(DMA1_CHANNEL1, FALSE);
+  i2s_enable(SPI1, FALSE);
 
   /* add user code end 2 */
 

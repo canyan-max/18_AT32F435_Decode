@@ -31,6 +31,7 @@
 
 /* private includes ----------------------------------------------------------*/
 /* add user code begin private includes */
+#include "plat_i2s.h"
 #include "plat_uart.h"
 
 /* add user code end private includes */
@@ -264,6 +265,7 @@ void USART2_IRQHandler(void)
 void DMA1_Channel1_IRQHandler(void)
 {
   /* add user code begin DMA1_Channel1_IRQ 0 */
+  plat_i2s_tx_dma_irq_handler(PLAT_I2S_AUDIO_1);
 
   /* add user code end DMA1_Channel1_IRQ 0 */
 
