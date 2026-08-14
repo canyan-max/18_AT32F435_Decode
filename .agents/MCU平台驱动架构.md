@@ -111,10 +111,12 @@ typedef struct AT32F435_I2S_CFG_T
 Platform 到通用 MCU 能力即停止，不继续解释外部器件：
 
 ```text
-plat_i2s 发送 PCM      → bsp_cs4344 定义 DAC 信号契约
-plat_spi 传输字节      → bsp_w25qxx 定义 Flash 命令
-plat_i2c 执行事务      → bsp_sensor 定义寄存器协议
+plat_i2s 发送 PCM      → bsp_audio_output 绑定板级音频通路
+plat_spi 传输字节      → bsp_storage 绑定板级存储通路
+plat_i2c 执行事务      → bsp_sensor_input 绑定板级传感通路
 ```
+
+具体 CS4344、W25Qxx 或传感器寄存器契约属于 `08_Component/ExternalChip`；BSP 只负责把这些契约与当前板级资源组合起来。
 
 换 MCU 时允许修改 `plat_*` 的目标实现和资源映射；不得要求修改 BSP、Service 或 Device。
 

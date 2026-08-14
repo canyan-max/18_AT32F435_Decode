@@ -17,7 +17,7 @@ Choose the shortest truthful path:
 
 ```text
 Fixed external chip:
-Service → BSP chip → plat_bus
+Service → BSP board capability → ExternalChip component + plat_bus
 
 Device with business state/policy:
 Service → Device → BSP chip → plat_bus
@@ -30,8 +30,9 @@ Read [external-device-classification.md](references/external-device-classificati
 
 ## Keep the boundary
 
-- Name the external chip in BSP, not in `plat_*`.
-- Let BSP own its register protocol, command framing, electrical/signal mode, startup sequence, and fixed board bus ID.
+- Name the external chip in `08_Component/ExternalChip/<chip>`, not in BSP public APIs or `plat_*`.
+- Let the ExternalChip component own register protocol, command framing, electrical/signal mode, and chip startup sequence without depending on BSP, `plat_*`, a board, MCU vendor, or RTOS.
+- Let BSP expose a board capability and own the selected chip, board control pins, fixed bus ID, event conversion, and buffer lifetime.
 - Let Device own stable product semantics, validation, state machines, debounce, calibration policy, or status interpretation when those add real value.
 - Add ops and Binding only for a real alternate implementation, board variant, or test double.
 - Use existing `plat_gpio`, `plat_i2c`, `plat_spi`, `plat_uart`, `plat_i2s`, or other MCU capabilities. If the needed bus capability is absent, hand that subtask to `generate-mcu-platform-driver`.
@@ -49,19 +50,21 @@ Document:
 - concurrency and task/ISR call restrictions;
 - conversion from bus errors to `platform_err_t` or device states.
 
-For chips without control registers, do not omit BSP. BSP still owns the board-device identity and signal contract.
+For chips without control registers, keep both truthful boundaries: the ExternalChip component may only validate or encode the datasheet signal contract, while BSP owns the board identity and starts or stops the MCU data path. Do not invent device state or forwarding-only APIs.
 
 ## Implement and integrate
 
-1. Implement the chip BSP against generic `plat_*` APIs.
-2. Add Device semantics only when the chip BSP alone is not the correct contract for Service.
-3. Convert lower-layer events at every public boundary; Service must not process `PLAT_*` events.
-4. Keep reusable codecs/parsers in `08_Component`; do not make them depend on the board or RTOS.
-5. Add files to matching Keil Groups and add only necessary include paths.
+1. Implement the portable chip contract under `08_Component/ExternalChip`.
+2. Implement the board-capability BSP that composes the chip contract with generic `plat_*` APIs.
+3. Add Device semantics only when the BSP capability alone is not the correct contract for Service.
+4. Convert lower-layer events at every public boundary; Service must not process `PLAT_*` events.
+5. Keep reusable codecs/parsers independent from ExternalChip drivers; neither may depend on the board or RTOS.
+6. Add files to matching Keil Groups and add only necessary include paths.
 
 ## Verify
 
 - Confirm Service/App do not include the MCU bus header when a BSP device boundary exists.
+- Confirm ExternalChip does not reference BSP, `plat_*`, board IDs, MCU vendor types, or RTOS.
 - Confirm Platform/Impl do not reference the external chip.
 - Confirm no unused Device/ops/Binding layers were created.
 - Validate protocol framing or continuous signal behavior on hardware.

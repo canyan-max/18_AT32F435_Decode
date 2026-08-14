@@ -35,12 +35,45 @@ typedef enum PLAT_I2S_EVENT_T
     PLAT_I2S_EVENT_ERROR = (1U << 2)
 } plat_i2s_event_t;
 
+typedef enum PLAT_I2S_PROTOCOL_T
+{
+    PLAT_I2S_PROTOCOL_I2S = 0U,
+    PLAT_I2S_PROTOCOL_MSB_JUSTIFIED,
+    PLAT_I2S_PROTOCOL_LSB_JUSTIFIED,
+    PLAT_I2S_PROTOCOL_PCM_SHORT,
+    PLAT_I2S_PROTOCOL_PCM_LONG
+} plat_i2s_protocol_t;
+
+typedef enum PLAT_I2S_DATA_FORMAT_T
+{
+    PLAT_I2S_DATA_16BIT_CHANNEL_16BIT = 0U,
+    PLAT_I2S_DATA_16BIT_CHANNEL_32BIT,
+    PLAT_I2S_DATA_24BIT_CHANNEL_32BIT,
+    PLAT_I2S_DATA_32BIT_CHANNEL_32BIT
+} plat_i2s_data_format_t;
+
+typedef enum PLAT_I2S_CLOCK_POLARITY_T
+{
+    PLAT_I2S_CLOCK_POLARITY_LOW = 0U,
+    PLAT_I2S_CLOCK_POLARITY_HIGH
+} plat_i2s_clock_polarity_t;
+
+typedef struct PLAT_I2S_CONFIG_T
+{
+    uint32_t                  sample_rate_hz;
+    plat_i2s_protocol_t       protocol;
+    plat_i2s_data_format_t    data_format;
+    plat_i2s_clock_polarity_t clock_polarity;
+    uint8_t                   mclk_output_enable;
+} plat_i2s_config_t;
+
 typedef void (*plat_i2s_cb_t)(plat_i2s_id_t id, plat_i2s_event_t event);
 
 /* variables ----------------------------------------------------------------*/
 
 /* function  ----------------------------------------------------------------*/
-platform_err_t plat_i2s_configure(plat_i2s_id_t id, uint32_t sample_rate_hz);
+platform_err_t plat_i2s_configure(plat_i2s_id_t            id,
+                                  const plat_i2s_config_t *p_config);
 platform_err_t plat_i2s_start(plat_i2s_id_t id,
                               uint16_t     *p_samples,
                               uint16_t      sample_count);

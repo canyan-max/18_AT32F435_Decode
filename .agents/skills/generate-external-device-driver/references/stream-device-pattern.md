@@ -7,16 +7,24 @@ App event loop
     ↓ business events
 Service buffer/stream policy
     ↓ device-format buffers
-BSP external chip
+ExternalChip signal contract
+    ↓
+BSP board stream capability
     ↓ generic bus operations
 plat_i2s / plat_spi / plat_pwm / ...
     ↓
 target Impl
 ```
 
+## ExternalChip responsibilities
+
+- Declare the chip data format, channel/order requirements, legal rates, and clock relationship.
+- Remain independent from BSP, `plat_*`, board IDs, MCU vendor types, and RTOS.
+- For a passive device, expose validation or encoding only; do not invent lifecycle state.
+
 ## BSP responsibilities
 
-- Declare the device data format, channel/order requirements, legal rates, and start/stop contract.
+- Map the chip contract to the board stream format and start/stop contract.
 - Select the fixed board bus ID internally.
 - Keep the caller buffer alive contract explicit.
 - Translate bus half/full/error events to device events.
@@ -34,8 +42,8 @@ The absence of control registers does not remove the external-device boundary.
 ## Example
 
 ```text
-app_audio_player → audio_player_service → bsp_cs4344
-    → plat_i2s → at32f435_i2s → MCU SDK
+app_audio_player → audio_player_service → bsp_audio_output
+    → CS4344 component + plat_i2s → at32f435_i2s → MCU SDK
 ```
 
 The MP3 decoder remains an independent reusable component and does not include BSP, Platform, or RTOS headers.

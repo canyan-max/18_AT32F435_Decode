@@ -26,16 +26,15 @@ typedef struct AT32F435_I2S_CFG_T
 } at32f435_i2s_cfg_t;
 
 /* variables ----------------------------------------------------------------*/
-static const at32f435_i2s_cfg_t i2s_cfg[PLAT_I2S_NUM] =
-{
-    {SPI1, DMA1_CHANNEL1, DMA1_HDT1_FLAG, DMA1_FDT1_FLAG, DMA1_DTERR1_FLAG}
-};
+static const at32f435_i2s_cfg_t i2s_cfg[PLAT_I2S_NUM] = {
+    {SPI1, DMA1_CHANNEL1, DMA1_HDT1_FLAG, DMA1_FDT1_FLAG, DMA1_DTERR1_FLAG}};
 static plat_i2s_cb_t i2s_callback[PLAT_I2S_NUM];
-static uint8_t i2s_is_started[PLAT_I2S_NUM];
+static uint8_t       i2s_is_started[PLAT_I2S_NUM];
 
 /* Private  functions  ------------------------------------------------------*/
-static platform_err_t at32f435_i2s_rate_get(uint32_t sample_rate_hz,
-                                            i2s_audio_sampling_freq_type *p_rate)
+static platform_err_t
+at32f435_i2s_rate_get(uint32_t                      sample_rate_hz,
+                      i2s_audio_sampling_freq_type *p_rate)
 {
     if(NULL == p_rate)
     {
@@ -65,6 +64,93 @@ static platform_err_t at32f435_i2s_rate_get(uint32_t sample_rate_hz,
         case 48000U:
             *p_rate = I2S_AUDIO_FREQUENCY_48K;
             break;
+        case 96000U:
+            *p_rate = I2S_AUDIO_FREQUENCY_96K;
+            break;
+        case 192000U:
+            *p_rate = I2S_AUDIO_FREQUENCY_192K;
+            break;
+        default:
+            return PLATFORM_ERR_PARAM;
+    }
+    return PLATFORM_ERR_OK;
+}
+
+static platform_err_t
+at32f435_i2s_protocol_get(plat_i2s_protocol_t       protocol,
+                         i2s_audio_protocol_type   *p_protocol)
+{
+    if(NULL == p_protocol)
+    {
+        return PLATFORM_ERR_PARAM;
+    }
+    switch(protocol)
+    {
+        case PLAT_I2S_PROTOCOL_I2S:
+            *p_protocol = I2S_AUDIO_PROTOCOL_PHILLIPS;
+            break;
+        case PLAT_I2S_PROTOCOL_MSB_JUSTIFIED:
+            *p_protocol = I2S_AUDIO_PROTOCOL_MSB;
+            break;
+        case PLAT_I2S_PROTOCOL_LSB_JUSTIFIED:
+            *p_protocol = I2S_AUDIO_PROTOCOL_LSB;
+            break;
+        case PLAT_I2S_PROTOCOL_PCM_SHORT:
+            *p_protocol = I2S_AUDIO_PROTOCOL_PCM_SHORT;
+            break;
+        case PLAT_I2S_PROTOCOL_PCM_LONG:
+            *p_protocol = I2S_AUDIO_PROTOCOL_PCM_LONG;
+            break;
+        default:
+            return PLATFORM_ERR_PARAM;
+    }
+    return PLATFORM_ERR_OK;
+}
+
+static platform_err_t
+at32f435_i2s_data_format_get(plat_i2s_data_format_t          data_format,
+                            i2s_data_channel_format_type    *p_data_format)
+{
+    if(NULL == p_data_format)
+    {
+        return PLATFORM_ERR_PARAM;
+    }
+    switch(data_format)
+    {
+        case PLAT_I2S_DATA_16BIT_CHANNEL_16BIT:
+            *p_data_format = I2S_DATA_16BIT_CHANNEL_16BIT;
+            break;
+        case PLAT_I2S_DATA_16BIT_CHANNEL_32BIT:
+            *p_data_format = I2S_DATA_16BIT_CHANNEL_32BIT;
+            break;
+        case PLAT_I2S_DATA_24BIT_CHANNEL_32BIT:
+            *p_data_format = I2S_DATA_24BIT_CHANNEL_32BIT;
+            break;
+        case PLAT_I2S_DATA_32BIT_CHANNEL_32BIT:
+            *p_data_format = I2S_DATA_32BIT_CHANNEL_32BIT;
+            break;
+        default:
+            return PLATFORM_ERR_PARAM;
+    }
+    return PLATFORM_ERR_OK;
+}
+
+static platform_err_t
+at32f435_i2s_clock_polarity_get(plat_i2s_clock_polarity_t  clock_polarity,
+                                i2s_clock_polarity_type    *p_clock_polarity)
+{
+    if(NULL == p_clock_polarity)
+    {
+        return PLATFORM_ERR_PARAM;
+    }
+    switch(clock_polarity)
+    {
+        case PLAT_I2S_CLOCK_POLARITY_LOW:
+            *p_clock_polarity = I2S_CLOCK_POLARITY_LOW;
+            break;
+        case PLAT_I2S_CLOCK_POLARITY_HIGH:
+            *p_clock_polarity = I2S_CLOCK_POLARITY_HIGH;
+            break;
         default:
             return PLATFORM_ERR_PARAM;
     }
@@ -72,12 +158,16 @@ static platform_err_t at32f435_i2s_rate_get(uint32_t sample_rate_hz,
 }
 
 /* Exported functions -------------------------------------------------------*/
-platform_err_t plat_i2s_configure(plat_i2s_id_t id, uint32_t sample_rate_hz)
+platform_err_t plat_i2s_configure(plat_i2s_id_t            id,
+                                  const plat_i2s_config_t *p_config)
 {
-    i2s_init_type init;
-    i2s_audio_sampling_freq_type rate;
+    i2s_init_type                 init;
+    i2s_audio_sampling_freq_type  rate;
+    i2s_audio_protocol_type       protocol;
+    i2s_data_channel_format_type  data_format;
+    i2s_clock_polarity_type       clock_polarity;
 
-    if(id >= PLAT_I2S_NUM)
+    if((id >= PLAT_I2S_NUM) || (NULL == p_config))
     {
         return PLATFORM_ERR_PARAM;
     }
@@ -85,32 +175,39 @@ platform_err_t plat_i2s_configure(plat_i2s_id_t id, uint32_t sample_rate_hz)
     {
         return PLATFORM_ERR_BUSY;
     }
-    if(PLATFORM_ERR_OK != at32f435_i2s_rate_get(sample_rate_hz, &rate))
+    if((PLATFORM_ERR_OK !=
+        at32f435_i2s_rate_get(p_config->sample_rate_hz, &rate)) ||
+       (PLATFORM_ERR_OK !=
+        at32f435_i2s_protocol_get(p_config->protocol, &protocol)) ||
+       (PLATFORM_ERR_OK !=
+        at32f435_i2s_data_format_get(p_config->data_format, &data_format)) ||
+       (PLATFORM_ERR_OK != at32f435_i2s_clock_polarity_get(
+                               p_config->clock_polarity,
+                               &clock_polarity)))
     {
         return PLATFORM_ERR_PARAM;
     }
 
     i2s_enable(i2s_cfg[id].p_i2s, FALSE);
     i2s_default_para_init(&init);
-    init.operation_mode = I2S_MODE_MASTER_TX;
-    init.audio_protocol = I2S_AUDIO_PROTOCOL_PHILLIPS;
-    init.data_channel_format = I2S_DATA_16BIT_CHANNEL_16BIT;
+    init.operation_mode      = I2S_MODE_MASTER_TX;
+    init.audio_protocol      = protocol;
+    init.data_channel_format = data_format;
     init.audio_sampling_freq = rate;
-    init.clock_polarity = I2S_CLOCK_POLARITY_LOW;
-    init.mclk_output_enable = TRUE;
+    init.clock_polarity      = clock_polarity;
+    init.mclk_output_enable  = (0U != p_config->mclk_output_enable) ? TRUE : FALSE;
     i2s_init(i2s_cfg[id].p_i2s, &init);
     spi_i2s_dma_transmitter_enable(i2s_cfg[id].p_i2s, TRUE);
     return PLATFORM_ERR_OK;
 }
 
-platform_err_t plat_i2s_start(plat_i2s_id_t id,
-                              uint16_t     *p_samples,
-                              uint16_t      sample_count)
+platform_err_t
+plat_i2s_start(plat_i2s_id_t id, uint16_t *p_samples, uint16_t sample_count)
 {
     const at32f435_i2s_cfg_t *p_cfg;
 
-    if((id >= PLAT_I2S_NUM) || (NULL == p_samples) ||
-       (0U == sample_count) || (0U != (sample_count & 1U)))
+    if((id >= PLAT_I2S_NUM) || (NULL == p_samples) || (0U == sample_count) ||
+       (0U != (sample_count & 1U)))
     {
         return PLATFORM_ERR_PARAM;
     }
@@ -123,10 +220,8 @@ platform_err_t plat_i2s_start(plat_i2s_id_t id,
     dma_channel_enable(p_cfg->p_tx_dma, FALSE);
     dma_flag_clear(p_cfg->dma_half_flag | p_cfg->dma_full_flag |
                    p_cfg->dma_error_flag);
-    wk_dma_channel_config(p_cfg->p_tx_dma,
-                          (uint32_t)&p_cfg->p_i2s->dt,
-                          (uint32_t)p_samples,
-                          sample_count);
+    wk_dma_channel_config(p_cfg->p_tx_dma, (uint32_t)&p_cfg->p_i2s->dt,
+                          (uint32_t)p_samples, sample_count);
     p_cfg->p_tx_dma->ctrl_bit.lm = TRUE;
     dma_interrupt_enable(p_cfg->p_tx_dma, DMA_HDT_INT, TRUE);
     dma_interrupt_enable(p_cfg->p_tx_dma, DMA_FDT_INT, TRUE);
@@ -162,7 +257,7 @@ platform_err_t plat_i2s_set_callback(plat_i2s_id_t id, plat_i2s_cb_t callback)
 void plat_i2s_tx_dma_irq_handler(plat_i2s_id_t id)
 {
     const at32f435_i2s_cfg_t *p_cfg;
-    plat_i2s_event_t event = PLAT_I2S_EVENT_NONE;
+    plat_i2s_event_t          event = PLAT_I2S_EVENT_NONE;
 
     if(id >= PLAT_I2S_NUM)
     {

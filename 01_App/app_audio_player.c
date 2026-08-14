@@ -11,11 +11,13 @@
 #include "task.h"
 #include "app_audio_player.h"
 #include "audio_player_service.h"
+#include "audio_sd_file_source.h"
 #include "plat_log.h"
 #include "project_config.h"
 
 static TaskHandle_t audio_task_handle;
 static volatile uint32_t audio_event_flags;
+static audio_data_source_t audio_source;
 
 static void app_audio_service_callback(audio_player_event_t event)
 {
@@ -34,9 +36,14 @@ static void app_audio_task(void *p_argument)
     (void)p_argument;
     vTaskDelay(pdMS_TO_TICKS(500U));
     (void)audio_player_service_set_callback(app_audio_service_callback);
-    ret = audio_player_service_start(CONFIG_AUDIO_FILE_PATH);
+    ret = audio_sd_file_source_open(CONFIG_AUDIO_FILE_PATH, &audio_source);
+    if(PLATFORM_ERR_OK == ret)
+    {
+        ret = audio_player_service_start(&audio_source);
+    }
     if(PLATFORM_ERR_OK != ret)
     {
+        (void)audio_sd_file_source_close();
         plat_log_e("Audio start failed, error=%u", (unsigned int)ret);
         vTaskDelete(NULL);
     }
@@ -59,6 +66,7 @@ static void app_audio_task(void *p_argument)
         {
             plat_log_e("Audio stream failed, error=%u", (unsigned int)ret);
             (void)audio_player_service_stop();
+            (void)audio_sd_file_source_close();
             vTaskDelete(NULL);
         }
     }

@@ -322,7 +322,7 @@
             <PlainCh>0</PlainCh>
             <Ropi>0</Ropi>
             <Rwpi>0</Rwpi>
-            <wLevel>3</wLevel>
+            <wLevel>2</wLevel>
             <uThumb>0</uThumb>
             <uSurpInc>0</uSurpInc>
             <uC99>0</uC99>
@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>AT32F435VGT7, USE_STDPERIPH_DRIVER, USE_DEBUG_LOG</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;..\..\03_Platform\bsp;..\..\03_Platform\comm;..\..\03_Platform\mcu_interface;..\..\04_Impl\mcu_attain;..\..\00_Config;..\..\01_App;..\..\02_Service;..\..\08_Component\EasyLog\Inc;..\..\08_Component\Kfifo;..\..\08_Component\Minimp3;..\..\08_Component\Protocol;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
+              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;..\..\03_Platform\bsp;..\..\03_Platform\comm;..\..\03_Platform\mcu_interface;..\..\04_Impl\mcu_attain;..\..\00_Config;..\..\01_App;..\..\02_Service;..\..\08_Component\EasyLog\Inc;..\..\08_Component\ExternalChip\CS4344;..\..\08_Component\Kfifo;..\..\08_Component\Minimp3;..\..\08_Component\Protocol;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -657,6 +657,21 @@
               <FileType>5</FileType>
               <FilePath>..\..\02_Service\audio_player_service.h</FilePath>
             </File>
+            <File>
+              <FileName>audio_data_source.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\02_Service\audio_data_source.h</FilePath>
+            </File>
+            <File>
+              <FileName>audio_sd_file_source.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\02_Service\audio_sd_file_source.c</FilePath>
+            </File>
+            <File>
+              <FileName>audio_sd_file_source.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\02_Service\audio_sd_file_source.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -673,14 +688,14 @@
           <GroupName>03_Platform/bsp</GroupName>
           <Files>
             <File>
-              <FileName>bsp_cs4344.c</FileName>
+              <FileName>bsp_audio_output.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\03_Platform\bsp\bsp_cs4344.c</FilePath>
+              <FilePath>..\..\03_Platform\bsp\bsp_audio_output.c</FilePath>
             </File>
             <File>
-              <FileName>bsp_cs4344.h</FileName>
+              <FileName>bsp_audio_output.h</FileName>
               <FileType>5</FileType>
-              <FilePath>..\..\03_Platform\bsp\bsp_cs4344.h</FilePath>
+              <FilePath>..\..\03_Platform\bsp\bsp_audio_output.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -748,6 +763,16 @@
           <GroupName>08_Component</GroupName>
           <Files>
             <File>
+              <FileName>cs4344.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\08_Component\ExternalChip\CS4344\cs4344.h</FilePath>
+            </File>
+            <File>
+              <FileName>cs4344.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\08_Component\ExternalChip\CS4344\cs4344.c</FilePath>
+            </File>
+            <File>
               <FileName>minimp3.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\08_Component\Minimp3\minimp3.h</FilePath>
@@ -796,6 +821,75 @@
         </Group>
         <Group>
           <GroupName>middlewares/fatfs</GroupName>
+          <GroupOption>
+            <CommonProperty>
+              <UseCPPCompiler>0</UseCPPCompiler>
+              <RVCTCodeConst>0</RVCTCodeConst>
+              <RVCTZI>0</RVCTZI>
+              <RVCTOtherData>0</RVCTOtherData>
+              <ModuleSelection>0</ModuleSelection>
+              <IncludeInBuild>2</IncludeInBuild>
+              <AlwaysBuild>2</AlwaysBuild>
+              <GenerateAssemblyFile>2</GenerateAssemblyFile>
+              <AssembleAssemblyFile>2</AssembleAssemblyFile>
+              <PublicsOnly>2</PublicsOnly>
+              <StopOnExitCode>11</StopOnExitCode>
+              <CustomArgument></CustomArgument>
+              <IncludeLibraryModules></IncludeLibraryModules>
+              <ComprImg>1</ComprImg>
+            </CommonProperty>
+            <GroupArmAds>
+              <Cads>
+                <interw>2</interw>
+                <Optim>0</Optim>
+                <oTime>2</oTime>
+                <SplitLS>2</SplitLS>
+                <OneElfS>2</OneElfS>
+                <Strict>2</Strict>
+                <EnumInt>2</EnumInt>
+                <PlainCh>2</PlainCh>
+                <Ropi>2</Ropi>
+                <Rwpi>2</Rwpi>
+                <wLevel>3</wLevel>
+                <uThumb>2</uThumb>
+                <uSurpInc>2</uSurpInc>
+                <uC99>2</uC99>
+                <uGnu>2</uGnu>
+                <useXO>2</useXO>
+                <v6Lang>0</v6Lang>
+                <v6LangP>0</v6LangP>
+                <vShortEn>2</vShortEn>
+                <vShortWch>2</vShortWch>
+                <v6Lto>2</v6Lto>
+                <v6WtE>2</v6WtE>
+                <v6Rtti>2</v6Rtti>
+                <VariousControls>
+                  <MiscControls></MiscControls>
+                  <Define></Define>
+                  <Undefine></Undefine>
+                  <IncludePath></IncludePath>
+                </VariousControls>
+              </Cads>
+              <Aads>
+                <interw>2</interw>
+                <Ropi>2</Ropi>
+                <Rwpi>2</Rwpi>
+                <thumb>2</thumb>
+                <SplitLS>2</SplitLS>
+                <SwStkChk>2</SwStkChk>
+                <NoWarn>2</NoWarn>
+                <uSurpInc>2</uSurpInc>
+                <useXO>2</useXO>
+                <ClangAsOpt>0</ClangAsOpt>
+                <VariousControls>
+                  <MiscControls></MiscControls>
+                  <Define></Define>
+                  <Undefine></Undefine>
+                  <IncludePath></IncludePath>
+                </VariousControls>
+              </Aads>
+            </GroupArmAds>
+          </GroupOption>
           <Files>
             <File>
               <FileName>ff.c</FileName>

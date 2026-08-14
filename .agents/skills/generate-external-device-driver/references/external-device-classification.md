@@ -2,7 +2,9 @@
 
 ## Fixed BSP only
 
-Use `Service → BSP → plat_bus` when the board has one fixed chip and the service can depend on that device capability. Examples: CS4344 DAC, fixed W25Q flash, fixed LCD controller.
+Use `Service → BSP board capability → ExternalChip + plat_bus` when the board has one fixed chip. Examples: board audio output backed by CS4344, board storage backed by W25Q flash, or a fixed LCD panel.
+
+The ExternalChip component owns portable chip semantics. BSP owns the board-facing name, selected chip, control pins, and bus resource. A chip replacement should normally change the component and BSP implementation without renaming the Service-facing capability.
 
 Do not create ops for visual symmetry.
 
@@ -32,7 +34,7 @@ Binding connects the stable interface to BSP and translates errors. It must not 
 Ask what change should force this file to change:
 
 - Change MCU only: Platform/Impl changes.
-- Change external chip only: BSP changes.
+- Change external chip only: ExternalChip and BSP implementation change; the BSP public capability normally stays stable.
 - Change product behavior only: App/Service/Device changes.
 
 A file affected by unrelated categories likely crosses a boundary.

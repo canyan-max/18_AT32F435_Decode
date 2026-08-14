@@ -1,7 +1,7 @@
 /**
  ******************************************************************************
  *@file               :   audio_player_service.c
- *@brief              :   Stream an MP3 file through minimp3 and I2S DMA.
+ *@brief              :   Decode an MP3 byte source through the audio output.
  *@version            :   V1.0
  *@note               :   1 tab == 4 spaces!  2026
  ******************************************************************************
@@ -11,11 +11,9 @@
 #include <stddef.h>
 #include <string.h>
 #include "audio_player_service.h"
-#include "bsp_cs4344.h"
-#include "ff.h"
+#include "bsp_audio_output.h"
 #include "minimp3.h"
 #include "project_config.h"
-#include "sd_file_service.h"
 
 /* define   -----------------------------------------------------------------*/
 #define AUDIO_CHANNEL_COUNT             2U
@@ -24,7 +22,6 @@
 #define AUDIO_DMA_SAMPLE_COUNT          (CONFIG_AUDIO_DMA_FRAME_COUNT * AUDIO_CHANNEL_COUNT)
 
 /* variables ----------------------------------------------------------------*/
-static FIL audio_file;
 static mp3dec_t audio_decoder;
 static mp3d_sample_t audio_decoded_pcm[MINIMP3_MAX_SAMPLES_PER_FRAME];
 static uint8_t audio_mp3_input[CONFIG_AUDIO_MP3_INPUT_SIZE];
@@ -32,27 +29,29 @@ static uint16_t audio_dma_buffer[AUDIO_DMA_SAMPLE_COUNT];
 static uint32_t audio_input_offset;
 static uint32_t audio_input_size;
 static uint32_t audio_sample_rate;
-static uint8_t audio_file_open;
 static uint8_t audio_end_of_file;
 static uint8_t audio_is_started;
 static audio_player_cb_t audio_player_callback;
+static audio_data_source_t audio_data_source;
 
 /* Private  functions  ------------------------------------------------------*/
-static void audio_player_cs4344_callback(bsp_cs4344_event_t event)
+static void audio_player_output_callback(bsp_audio_output_event_t event)
 {
     audio_player_event_t player_event = AUDIO_PLAYER_EVENT_NONE;
 
-    if(0U != ((uint32_t)event & (uint32_t)BSP_CS4344_EVENT_BUFFER_HALF))
+    if(0U != ((uint32_t)event &
+             (uint32_t)BSP_AUDIO_OUTPUT_EVENT_BUFFER_HALF))
     {
         player_event = (audio_player_event_t)(player_event |
                                               AUDIO_PLAYER_EVENT_BUFFER_HALF);
     }
-    if(0U != ((uint32_t)event & (uint32_t)BSP_CS4344_EVENT_BUFFER_FULL))
+    if(0U != ((uint32_t)event &
+             (uint32_t)BSP_AUDIO_OUTPUT_EVENT_BUFFER_FULL))
     {
         player_event = (audio_player_event_t)(player_event |
                                               AUDIO_PLAYER_EVENT_BUFFER_FULL);
     }
-    if(0U != ((uint32_t)event & (uint32_t)BSP_CS4344_EVENT_ERROR))
+    if(0U != ((uint32_t)event & (uint32_t)BSP_AUDIO_OUTPUT_EVENT_ERROR))
     {
         player_event = (audio_player_event_t)(player_event |
                                               AUDIO_PLAYER_EVENT_ERROR);
@@ -66,8 +65,8 @@ static void audio_player_cs4344_callback(bsp_cs4344_event_t event)
 
 static platform_err_t audio_input_refill(void)
 {
-    FRESULT result;
-    UINT bytes_read;
+    audio_data_source_read_ret_t source_ret;
+    uint32_t bytes_read = 0U;
     uint32_t tail_offset;
     uint32_t free_size;
 
@@ -89,16 +88,20 @@ static platform_err_t audio_input_refill(void)
     {
         return PLATFORM_ERR_OK;
     }
-    result = f_read(&audio_file,
-                    &audio_mp3_input[tail_offset],
-                    (UINT)free_size,
-                    &bytes_read);
-    if(FR_OK != result)
+    source_ret = audio_data_source.read(
+        audio_data_source.p_context,
+        &audio_mp3_input[tail_offset],
+        free_size,
+        &bytes_read);
+    if(((AUDIO_DATA_SOURCE_READ_OK != source_ret) &&
+        (AUDIO_DATA_SOURCE_READ_EOF != source_ret)) ||
+       (bytes_read > free_size) ||
+       ((AUDIO_DATA_SOURCE_READ_OK == source_ret) && (0U == bytes_read)))
     {
         return PLATFORM_ERR_HW;
     }
     audio_input_size += bytes_read;
-    if(bytes_read < free_size)
+    if(AUDIO_DATA_SOURCE_READ_EOF == source_ret)
     {
         audio_end_of_file = 1U;
     }
@@ -251,15 +254,15 @@ static platform_err_t audio_fill_half(uint16_t *p_output)
 platform_err_t audio_player_service_set_callback(audio_player_cb_t callback)
 {
     audio_player_callback = callback;
-    return bsp_cs4344_set_callback(audio_player_cs4344_callback);
+    return bsp_audio_output_set_callback(audio_player_output_callback);
 }
 
-platform_err_t audio_player_service_start(const char *p_path)
+platform_err_t audio_player_service_start(
+    const audio_data_source_t *p_source)
 {
-    FRESULT result;
     platform_err_t ret;
 
-    if(NULL == p_path)
+    if((NULL == p_source) || (NULL == p_source->read))
     {
         return PLATFORM_ERR_PARAM;
     }
@@ -267,17 +270,7 @@ platform_err_t audio_player_service_start(const char *p_path)
     {
         return PLATFORM_ERR_BUSY;
     }
-    ret = sd_file_service_init();
-    if(PLATFORM_ERR_OK != ret)
-    {
-        return ret;
-    }
-    result = f_open(&audio_file, p_path, FA_READ);
-    if(FR_OK != result)
-    {
-        return PLATFORM_ERR_HW;
-    }
-    audio_file_open = 1U;
+    audio_data_source = *p_source;
     audio_end_of_file = 0U;
     audio_input_offset = 0U;
     audio_input_size = 0U;
@@ -294,14 +287,12 @@ platform_err_t audio_player_service_start(const char *p_path)
     }
     if(PLATFORM_ERR_OK == ret)
     {
-        ret = bsp_cs4344_stream_start(audio_sample_rate,
-                                      audio_dma_buffer,
-                                      AUDIO_DMA_SAMPLE_COUNT);
+        ret = bsp_audio_output_stream_start(audio_sample_rate,
+                                            audio_dma_buffer,
+                                            AUDIO_DMA_SAMPLE_COUNT);
     }
     if(PLATFORM_ERR_OK != ret)
     {
-        (void)f_close(&audio_file);
-        audio_file_open = 0U;
         return ret;
     }
     audio_is_started = 1U;
@@ -334,16 +325,11 @@ platform_err_t audio_player_service_process(uint32_t event_flags)
 
 platform_err_t audio_player_service_stop(void)
 {
-    FRESULT result = FR_OK;
-
-    (void)bsp_cs4344_stream_stop();
-    if(0U != audio_file_open)
-    {
-        result = f_close(&audio_file);
-    }
-    audio_file_open = 0U;
+    (void)bsp_audio_output_stream_stop();
     audio_is_started = 0U;
-    return (FR_OK == result) ? PLATFORM_ERR_OK : PLATFORM_ERR_HW;
+    audio_data_source.p_context = NULL;
+    audio_data_source.read = NULL;
+    return PLATFORM_ERR_OK;
 }
 
 uint32_t audio_player_service_sample_rate_get(void)
