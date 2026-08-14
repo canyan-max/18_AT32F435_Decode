@@ -29,10 +29,10 @@ typedef enum PLAT_I2S_ID_T
 
 typedef enum PLAT_I2S_EVENT_T
 {
-    PLAT_I2S_EVENT_NONE  = 0U,
-    PLAT_I2S_EVENT_HALF  = (1U << 0),
-    PLAT_I2S_EVENT_FULL  = (1U << 1),
-    PLAT_I2S_EVENT_ERROR = (1U << 2)
+    PLAT_I2S_EVENT_NONE        = 0U,
+    PLAT_I2S_EVENT_TX_HALF     = (1U << 0),
+    PLAT_I2S_EVENT_TX_COMPLETE = (1U << 1),
+    PLAT_I2S_EVENT_TX_ERROR    = (1U << 2)
 } plat_i2s_event_t;
 
 typedef enum PLAT_I2S_PROTOCOL_T

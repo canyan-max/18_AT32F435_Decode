@@ -234,12 +234,20 @@ plat_i2s_start(plat_i2s_id_t id, uint16_t *p_samples, uint16_t sample_count)
 
 platform_err_t plat_i2s_stop(plat_i2s_id_t id)
 {
+    const at32f435_i2s_cfg_t *p_cfg;
+
     if(id >= PLAT_I2S_NUM)
     {
         return PLATFORM_ERR_PARAM;
     }
-    dma_channel_enable(i2s_cfg[id].p_tx_dma, FALSE);
-    i2s_enable(i2s_cfg[id].p_i2s, FALSE);
+    p_cfg = &i2s_cfg[id];
+    dma_channel_enable(p_cfg->p_tx_dma, FALSE);
+    i2s_enable(p_cfg->p_i2s, FALSE);
+    dma_interrupt_enable(p_cfg->p_tx_dma, DMA_HDT_INT, FALSE);
+    dma_interrupt_enable(p_cfg->p_tx_dma, DMA_FDT_INT, FALSE);
+    dma_interrupt_enable(p_cfg->p_tx_dma, DMA_DTERR_INT, FALSE);
+    dma_flag_clear(p_cfg->dma_half_flag | p_cfg->dma_full_flag |
+                   p_cfg->dma_error_flag);
     i2s_is_started[id] = 0U;
     return PLATFORM_ERR_OK;
 }
@@ -267,17 +275,17 @@ void plat_i2s_tx_dma_irq_handler(plat_i2s_id_t id)
     if(RESET != dma_interrupt_flag_get(p_cfg->dma_half_flag))
     {
         dma_flag_clear(p_cfg->dma_half_flag);
-        event = (plat_i2s_event_t)(event | PLAT_I2S_EVENT_HALF);
+        event = (plat_i2s_event_t)(event | PLAT_I2S_EVENT_TX_HALF);
     }
     if(RESET != dma_interrupt_flag_get(p_cfg->dma_full_flag))
     {
         dma_flag_clear(p_cfg->dma_full_flag);
-        event = (plat_i2s_event_t)(event | PLAT_I2S_EVENT_FULL);
+        event = (plat_i2s_event_t)(event | PLAT_I2S_EVENT_TX_COMPLETE);
     }
     if(RESET != dma_interrupt_flag_get(p_cfg->dma_error_flag))
     {
         dma_flag_clear(p_cfg->dma_error_flag);
-        event = (plat_i2s_event_t)(event | PLAT_I2S_EVENT_ERROR);
+        event = (plat_i2s_event_t)(event | PLAT_I2S_EVENT_TX_ERROR);
     }
     if((PLAT_I2S_EVENT_NONE != event) && (NULL != i2s_callback[id]))
     {

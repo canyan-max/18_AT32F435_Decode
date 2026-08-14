@@ -21,15 +21,21 @@ extern "C"
 /* typedef ------------------------------------------------------------------*/
 typedef enum BSP_AUDIO_OUTPUT_EVENT_T
 {
-    BSP_AUDIO_OUTPUT_EVENT_NONE        = 0U,
-    BSP_AUDIO_OUTPUT_EVENT_BUFFER_HALF = (1U << 0),
-    BSP_AUDIO_OUTPUT_EVENT_BUFFER_FULL = (1U << 1),
-    BSP_AUDIO_OUTPUT_EVENT_ERROR       = (1U << 2)
+    BSP_AUDIO_OUTPUT_EVENT_NONE                 = 0U,
+    BSP_AUDIO_OUTPUT_EVENT_FIRST_HALF_WRITABLE  = (1U << 0),
+    BSP_AUDIO_OUTPUT_EVENT_SECOND_HALF_WRITABLE = (1U << 1),
+    BSP_AUDIO_OUTPUT_EVENT_ERROR                = (1U << 2)
 } bsp_audio_output_event_t;
 
 typedef void (*bsp_audio_output_cb_t)(bsp_audio_output_event_t event);
 
 /* function  ----------------------------------------------------------------*/
+/**
+  * @brief            : Set the output event callback while stopped.
+  * @retval           : PLATFORM_ERR_OK or PLATFORM_ERR_BUSY.
+  * @param[in]        : callback Callback invoked from the I2S DMA ISR;
+  *                     NULL removes the callback.
+  */
 platform_err_t bsp_audio_output_set_callback(bsp_audio_output_cb_t callback);
 
 /**

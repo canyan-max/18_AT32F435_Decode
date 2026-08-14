@@ -16,27 +16,39 @@
 #include "project_config.h"
 
 static TaskHandle_t audio_task_handle;
-static volatile uint32_t audio_event_flags;
 static audio_data_source_t audio_source;
 
-static void app_audio_service_callback(audio_player_event_t event)
+static void app_audio_notify_from_isr(void                *p_context,
+                                      audio_player_work_t  work)
 {
+    TaskHandle_t task_handle = (TaskHandle_t)p_context;
     BaseType_t higher_priority_task_woken = pdFALSE;
 
-    audio_event_flags |= (uint32_t)event;
-    vTaskNotifyGiveFromISR(audio_task_handle, &higher_priority_task_woken);
+    if(NULL == task_handle)
+    {
+        return;
+    }
+    (void)xTaskNotifyFromISR(task_handle,
+                            (uint32_t)work,
+                            eSetBits,
+                            &higher_priority_task_woken);
     portYIELD_FROM_ISR(higher_priority_task_woken);
 }
 
 static void app_audio_task(void *p_argument)
 {
     platform_err_t ret;
-    uint32_t event_flags;
+    uint32_t work_flags;
 
     (void)p_argument;
     vTaskDelay(pdMS_TO_TICKS(500U));
-    (void)audio_player_service_set_callback(app_audio_service_callback);
-    ret = audio_sd_file_source_open(CONFIG_AUDIO_FILE_PATH, &audio_source);
+    ret = audio_player_service_set_notify_from_isr(
+        app_audio_notify_from_isr,
+        (void *)audio_task_handle);
+    if(PLATFORM_ERR_OK == ret)
+    {
+        ret = audio_sd_file_source_open(CONFIG_AUDIO_FILE_PATH, &audio_source);
+    }
     if(PLATFORM_ERR_OK == ret)
     {
         ret = audio_player_service_start(&audio_source);
@@ -44,6 +56,7 @@ static void app_audio_task(void *p_argument)
     if(PLATFORM_ERR_OK != ret)
     {
         (void)audio_sd_file_source_close();
+        (void)audio_player_service_set_notify_from_isr(NULL, NULL);
         plat_log_e("Audio start failed, error=%u", (unsigned int)ret);
         vTaskDelete(NULL);
     }
@@ -56,16 +69,19 @@ static void app_audio_task(void *p_argument)
 
     for(;;)
     {
-        (void)ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-        taskENTER_CRITICAL();
-        event_flags = audio_event_flags;
-        audio_event_flags = 0U;
-        taskEXIT_CRITICAL();
-        ret = audio_player_service_process(event_flags);
+        if(pdPASS != xTaskNotifyWait(0U,
+                                     UINT32_MAX,
+                                     &work_flags,
+                                     portMAX_DELAY))
+        {
+            continue;
+        }
+        ret = audio_player_service_process((audio_player_work_t)work_flags);
         if(PLATFORM_ERR_OK != ret)
         {
             plat_log_e("Audio stream failed, error=%u", (unsigned int)ret);
             (void)audio_player_service_stop();
+            (void)audio_player_service_set_notify_from_isr(NULL, NULL);
             (void)audio_sd_file_source_close();
             vTaskDelete(NULL);
         }

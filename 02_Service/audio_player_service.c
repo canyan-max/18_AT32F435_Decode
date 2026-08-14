@@ -31,35 +31,34 @@ static uint32_t audio_input_size;
 static uint32_t audio_sample_rate;
 static uint8_t audio_end_of_file;
 static uint8_t audio_is_started;
-static audio_player_cb_t audio_player_callback;
+static audio_player_notify_from_isr_fn_t audio_notify_from_isr;
+static void *audio_notify_context;
 static audio_data_source_t audio_data_source;
 
 /* Private  functions  ------------------------------------------------------*/
 static void audio_player_output_callback(bsp_audio_output_event_t event)
 {
-    audio_player_event_t player_event = AUDIO_PLAYER_EVENT_NONE;
+    audio_player_work_t work = AUDIO_PLAYER_WORK_NONE;
 
     if(0U != ((uint32_t)event &
-             (uint32_t)BSP_AUDIO_OUTPUT_EVENT_BUFFER_HALF))
+             (uint32_t)BSP_AUDIO_OUTPUT_EVENT_FIRST_HALF_WRITABLE))
     {
-        player_event = (audio_player_event_t)(player_event |
-                                              AUDIO_PLAYER_EVENT_BUFFER_HALF);
+        work = (audio_player_work_t)(work |
+                                     AUDIO_PLAYER_WORK_REFILL_FIRST_HALF);
     }
     if(0U != ((uint32_t)event &
-             (uint32_t)BSP_AUDIO_OUTPUT_EVENT_BUFFER_FULL))
+             (uint32_t)BSP_AUDIO_OUTPUT_EVENT_SECOND_HALF_WRITABLE))
     {
-        player_event = (audio_player_event_t)(player_event |
-                                              AUDIO_PLAYER_EVENT_BUFFER_FULL);
+        work = (audio_player_work_t)(work |
+                                     AUDIO_PLAYER_WORK_REFILL_SECOND_HALF);
     }
     if(0U != ((uint32_t)event & (uint32_t)BSP_AUDIO_OUTPUT_EVENT_ERROR))
     {
-        player_event = (audio_player_event_t)(player_event |
-                                              AUDIO_PLAYER_EVENT_ERROR);
+        work = (audio_player_work_t)(work | AUDIO_PLAYER_WORK_OUTPUT_ERROR);
     }
-    if((AUDIO_PLAYER_EVENT_NONE != player_event) &&
-       (NULL != audio_player_callback))
+    if((AUDIO_PLAYER_WORK_NONE != work) && (NULL != audio_notify_from_isr))
     {
-        audio_player_callback(player_event);
+        audio_notify_from_isr(audio_notify_context, work);
     }
 }
 
@@ -251,10 +250,25 @@ static platform_err_t audio_fill_half(uint16_t *p_output)
 }
 
 /* Exported functions -------------------------------------------------------*/
-platform_err_t audio_player_service_set_callback(audio_player_cb_t callback)
+platform_err_t audio_player_service_set_notify_from_isr(
+    audio_player_notify_from_isr_fn_t notify,
+    void                            *p_context)
 {
-    audio_player_callback = callback;
-    return bsp_audio_output_set_callback(audio_player_output_callback);
+    platform_err_t ret;
+
+    if(0U != audio_is_started)
+    {
+        return PLATFORM_ERR_BUSY;
+    }
+    ret = bsp_audio_output_set_callback((NULL != notify)
+                                            ? audio_player_output_callback
+                                            : NULL);
+    if(PLATFORM_ERR_OK == ret)
+    {
+        audio_notify_from_isr = notify;
+        audio_notify_context = p_context;
+    }
+    return ret;
 }
 
 platform_err_t audio_player_service_start(
@@ -262,7 +276,8 @@ platform_err_t audio_player_service_start(
 {
     platform_err_t ret;
 
-    if((NULL == p_source) || (NULL == p_source->read))
+    if((NULL == p_source) || (NULL == p_source->read) ||
+       (NULL == audio_notify_from_isr))
     {
         return PLATFORM_ERR_PARAM;
     }
@@ -299,24 +314,31 @@ platform_err_t audio_player_service_start(
     return PLATFORM_ERR_OK;
 }
 
-platform_err_t audio_player_service_process(uint32_t event_flags)
+platform_err_t audio_player_service_process(audio_player_work_t work)
 {
     platform_err_t ret = PLATFORM_ERR_OK;
+    const uint32_t valid_work =
+        (uint32_t)AUDIO_PLAYER_WORK_REFILL_FIRST_HALF |
+        (uint32_t)AUDIO_PLAYER_WORK_REFILL_SECOND_HALF |
+        (uint32_t)AUDIO_PLAYER_WORK_OUTPUT_ERROR;
 
-    if(0U == audio_is_started)
+    if((0U == audio_is_started) || (AUDIO_PLAYER_WORK_NONE == work) ||
+       (0U != ((uint32_t)work & ~valid_work)))
     {
         return PLATFORM_ERR_PARAM;
     }
-    if(0U != (event_flags & (uint32_t)AUDIO_PLAYER_EVENT_ERROR))
+    if(0U != ((uint32_t)work & (uint32_t)AUDIO_PLAYER_WORK_OUTPUT_ERROR))
     {
         return PLATFORM_ERR_HW;
     }
-    if(0U != (event_flags & (uint32_t)AUDIO_PLAYER_EVENT_BUFFER_HALF))
+    if(0U != ((uint32_t)work &
+             (uint32_t)AUDIO_PLAYER_WORK_REFILL_FIRST_HALF))
     {
         ret = audio_fill_half(audio_dma_buffer);
     }
     if((PLATFORM_ERR_OK == ret) &&
-       (0U != (event_flags & (uint32_t)AUDIO_PLAYER_EVENT_BUFFER_FULL)))
+       (0U != ((uint32_t)work &
+               (uint32_t)AUDIO_PLAYER_WORK_REFILL_SECOND_HALF)))
     {
         ret = audio_fill_half(&audio_dma_buffer[AUDIO_HALF_SAMPLE_COUNT]);
     }

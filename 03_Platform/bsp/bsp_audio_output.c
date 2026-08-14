@@ -27,17 +27,17 @@ static void bsp_audio_output_i2s_callback(plat_i2s_id_t    id,
     bsp_audio_output_event_t output_event = BSP_AUDIO_OUTPUT_EVENT_NONE;
 
     (void)id;
-    if(0U != ((uint32_t)event & (uint32_t)PLAT_I2S_EVENT_HALF))
+    if(0U != ((uint32_t)event & (uint32_t)PLAT_I2S_EVENT_TX_HALF))
     {
         output_event = (bsp_audio_output_event_t)(
-            output_event | BSP_AUDIO_OUTPUT_EVENT_BUFFER_HALF);
+            output_event | BSP_AUDIO_OUTPUT_EVENT_FIRST_HALF_WRITABLE);
     }
-    if(0U != ((uint32_t)event & (uint32_t)PLAT_I2S_EVENT_FULL))
+    if(0U != ((uint32_t)event & (uint32_t)PLAT_I2S_EVENT_TX_COMPLETE))
     {
         output_event = (bsp_audio_output_event_t)(
-            output_event | BSP_AUDIO_OUTPUT_EVENT_BUFFER_FULL);
+            output_event | BSP_AUDIO_OUTPUT_EVENT_SECOND_HALF_WRITABLE);
     }
-    if(0U != ((uint32_t)event & (uint32_t)PLAT_I2S_EVENT_ERROR))
+    if(0U != ((uint32_t)event & (uint32_t)PLAT_I2S_EVENT_TX_ERROR))
     {
         output_event = (bsp_audio_output_event_t)(
             output_event | BSP_AUDIO_OUTPUT_EVENT_ERROR);
@@ -52,6 +52,10 @@ static void bsp_audio_output_i2s_callback(plat_i2s_id_t    id,
 /* Exported functions -------------------------------------------------------*/
 platform_err_t bsp_audio_output_set_callback(bsp_audio_output_cb_t callback)
 {
+    if(0U != audio_output_is_started)
+    {
+        return PLATFORM_ERR_BUSY;
+    }
     audio_output_callback = callback;
     return PLATFORM_ERR_OK;
 }

@@ -14,19 +14,19 @@
 #include "sd_file_service.h"
 
 /* variables ----------------------------------------------------------------*/
-static FIL audio_sd_file;
+static FIL     audio_sd_file;
 static uint8_t audio_sd_file_is_open;
 
 /* Private  functions  ------------------------------------------------------*/
-static audio_data_source_read_ret_t audio_sd_file_source_read(
-    void     *p_context,
-    uint8_t  *p_buffer,
-    uint32_t  buffer_size,
-    uint32_t *p_read_size)
+static audio_data_source_read_ret_t
+audio_sd_file_source_read(void     *p_context,
+                          uint8_t  *p_buffer,
+                          uint32_t  buffer_size,
+                          uint32_t *p_read_size)
 {
-    FIL *p_file = (FIL *)p_context;
+    FIL    *p_file = (FIL *)p_context;
     FRESULT result;
-    UINT bytes_read;
+    UINT    bytes_read;
 
     if((NULL == p_file) || (NULL == p_buffer) || (NULL == p_read_size) ||
        (0U == buffer_size) || (0U == audio_sd_file_is_open))
@@ -34,7 +34,7 @@ static audio_data_source_read_ret_t audio_sd_file_source_read(
         return AUDIO_DATA_SOURCE_READ_ERROR;
     }
     *p_read_size = 0U;
-    result = f_read(p_file, p_buffer, (UINT)buffer_size, &bytes_read);
+    result       = f_read(p_file, p_buffer, (UINT)buffer_size, &bytes_read);
     if(FR_OK != result)
     {
         return AUDIO_DATA_SOURCE_READ_ERROR;
@@ -49,7 +49,7 @@ platform_err_t audio_sd_file_source_open(const char          *p_path,
                                          audio_data_source_t *p_source)
 {
     platform_err_t ret;
-    FRESULT result;
+    FRESULT        result;
 
     if((NULL == p_path) || (NULL == p_source))
     {
@@ -70,8 +70,8 @@ platform_err_t audio_sd_file_source_open(const char          *p_path,
         return PLATFORM_ERR_HW;
     }
     audio_sd_file_is_open = 1U;
-    p_source->p_context = &audio_sd_file;
-    p_source->read = audio_sd_file_source_read;
+    p_source->p_context   = &audio_sd_file;
+    p_source->read        = audio_sd_file_source_read;
     return PLATFORM_ERR_OK;
 }
 
@@ -83,7 +83,7 @@ platform_err_t audio_sd_file_source_close(void)
     {
         return PLATFORM_ERR_OK;
     }
-    result = f_close(&audio_sd_file);
+    result                = f_close(&audio_sd_file);
     audio_sd_file_is_open = 0U;
     return (FR_OK == result) ? PLATFORM_ERR_OK : PLATFORM_ERR_HW;
 }
