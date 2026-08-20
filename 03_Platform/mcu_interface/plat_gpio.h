@@ -20,9 +20,10 @@ extern "C"
 typedef enum
 {
     PLAT_GPIO_SW3 = 0x00U,
-    PLAT_GPIO_SW4,
+    PLAT_GPIO_SW4 ,
     PLAT_GPIO_LED3,
     PLAT_GPIO_LED4,
+    PLAT_GPIO_SDCAR_DEN,
     PLAT_GPIO_NUM
 } plat_gpio_id_t;
 

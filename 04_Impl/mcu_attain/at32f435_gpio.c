@@ -21,12 +21,14 @@ typedef struct AT32F435_GPIO_CFG_T
 } at32f435_gpio_cfg_t;
 
 /* variables ----------------------------------------------------------------*/
+
 static const at32f435_gpio_cfg_t gpio_cfg[PLAT_GPIO_NUM] =
 {
     {PA3_SW3_GPIO_PORT, PA3_SW3_PIN},
-    {PE14_SW4_GPIO_PORT, PE14_SW4_PIN},
+    {PE2_SW4_GPIO_PORT, PE2_SW4_PIN},
     {PD10_LED3_GPIO_PORT, PD10_LED3_PIN},
-    {PE15_LED4_GPIO_PORT, PE15_LED4_PIN}
+    {PE15_LED4_GPIO_PORT, PE15_LED4_PIN},
+    {PE14_SD_CAR_DEN_GPIO_PORT, PE14_SD_CAR_DEN_PIN}
 };
 
 /* private  functions  ------------------------------------------------------*/
@@ -83,5 +85,7 @@ platform_err_t plat_gpio_read(plat_gpio_id_t id, plat_gpio_state_t *p_state)
     *p_state = (RESET == ret) ? PLAT_GPIO_RESET : PLAT_GPIO_SET;
     return PLATFORM_ERR_OK;
 }
+
+
 
 /* end of  file -------------------------------------------------------------*/

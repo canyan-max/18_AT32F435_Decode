@@ -347,11 +347,11 @@ platform_err_t audio_player_service_process(audio_player_work_t work)
 
 platform_err_t audio_player_service_stop(void)
 {
-    (void)bsp_audio_output_stream_stop();
+    platform_err_t ret = bsp_audio_output_stream_stop();
     audio_is_started = 0U;
     audio_data_source.p_context = NULL;
     audio_data_source.read = NULL;
-    return PLATFORM_ERR_OK;
+    return ret;
 }
 
 uint32_t audio_player_service_sample_rate_get(void)

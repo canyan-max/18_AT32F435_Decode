@@ -258,6 +258,29 @@ void USART2_IRQHandler(void)
 }
 
 /**
+  * @brief  this function handles EXINT Line [15:10] handler.
+  * @param  none
+  * @retval none
+  */
+void EXINT15_10_IRQHandler(void)
+{
+  /* add user code begin EXINT15_10_IRQ 0 */
+  /* add user code end EXINT15_10_IRQ 0 */
+
+  if(exint_interrupt_flag_get(EXINT_LINE_14) != RESET)
+  {
+    /* add user code begin EXINT_LINE_14 */
+    /* clear flag */
+    exint_flag_clear(EXINT_LINE_14);
+    /* add user code end EXINT_LINE_14 */ 
+  }
+
+  /* add user code begin EXINT15_10_IRQ 1 */
+
+  /* add user code end EXINT15_10_IRQ 1 */
+}
+
+/**
   * @brief  this function handles DMA1 Channel 1 handler.
   * @param  none
   * @retval none

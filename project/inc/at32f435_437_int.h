@@ -66,6 +66,7 @@ void SysTick_Handler(void);
 
 void USART1_IRQHandler(void);
 void USART2_IRQHandler(void);
+void EXINT15_10_IRQHandler(void);
 void DMA1_Channel1_IRQHandler(void);
 void DMA1_Channel3_IRQHandler(void);
 void TMR20_OVF_IRQHandler(void);

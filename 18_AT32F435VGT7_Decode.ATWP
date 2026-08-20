@@ -23,6 +23,14 @@
             <ModeSub name="Debug interface" value="SWD"/>
         </Mode>
     </DEBUG>
+    <EXINT>
+        <Mode>
+            <ModeSub name="EXINT14" value="TRUE"/>
+        </Mode>
+        <Parameters>
+            <ParametersSub name="TriggerPolarity_14" value="EXINT_TRIGGER_BOTH_EDGE"/>
+        </Parameters>
+    </EXINT>
     <I2S1>
         <Mode>
             <ModeSub name="Mode" value="Half_Duplex_Master_TX"/>
@@ -95,7 +103,7 @@
             <ParametersSub name="MCU_SRAM_SIZE" value="393216"/>
             <ParametersSub name="configCPU_CLOCK_HZ" value="288000000"/>
             <ParametersSub name="configUSE_RECURSIVE_MUTEXES" value="1"/>
-            <ParametersSub name="TOTAL_HEAP_SIZE" value="65536"/>
+            <ParametersSub name="TOTAL_HEAP_SIZE" value="262144"/>
             <ParametersSub name="USE_IDLE_HOOK" value="1"/>
             <ParametersSub name="USE_TICK_HOOK" value="1"/>
             <ParametersSub name="CHECK_FOR_STACK_OVERFLOW" value="2"/>
@@ -144,6 +152,7 @@
         <SPI1_IRQHandler>0;5;0;1;0;0</SPI1_IRQHandler>
         <USART1_IRQHandler>1;5;0;1;0;1</USART1_IRQHandler>
         <USART2_IRQHandler>1;5;0;1;0;1</USART2_IRQHandler>
+        <EXINT15_10_IRQHandler>1;5;0;1;0;1</EXINT15_10_IRQHandler>
         <SDIO1_IRQHandler>0;5;0;1;0;0</SDIO1_IRQHandler>
         <DMA1_Channel1_IRQHandler>1;5;0;1;0;1</DMA1_Channel1_IRQHandler>
         <DMA1_Channel3_IRQHandler>1;5;0;1;0;1</DMA1_Channel3_IRQHandler>
@@ -152,6 +161,9 @@
     </NVIC>
     <GPIO>
         <ShowType>1</ShowType>
+        <Signal SignalName="GPIO_Input" PinName="PE2">
+            <Parameters name="Label" value="PE2_SW4"/>
+        </Signal>
         <Signal SignalName="GPIO_Input" PinName="PA3">
             <Parameters name="GPIO_PullType_Set" value="GPIO_PULL_UP"/>
             <Parameters name="Label" value="PA3_SW3"/>
@@ -168,8 +180,8 @@
         <Signal SignalName="I2S1_MCK" PinName="PC4">
             <Parameters name="Label" value="PC4_CL4344_MCK"/>
         </Signal>
-        <Signal SignalName="GPIO_Input" PinName="PE14">
-            <Parameters name="Label" value="PE14_SW4"/>
+        <Signal SignalName="EXINT14" PinName="PE14">
+            <Parameters name="Label" value="PE14_SD_CAR_DEN"/>
         </Signal>
         <Signal SignalName="GPIO_Output" PinName="PE15">
             <Parameters name="GPIO_Outputlevel" value="GPIO_OUTPUTLEVEL_HIGH"/>
@@ -229,6 +241,7 @@
         <systicsel>1</systicsel>
     </ClockConfiguration>
     <PINInfo>
+        <PinSub pinname="PE2" signalname="GPIO_Input" signaltype="3"/>
         <PinSub pinname="PC14/LEXT_IN" signalname="CRM_LEXT_IN" signaltype="2"/>
         <PinSub pinname="PC15/LEXT_OUT" signalname="CRM_LEXT_OUT" signaltype="2"/>
         <PinSub pinname="PH0/HEXT_IN" signalname="CRM_HEXT_IN" signaltype="2"/>
@@ -240,7 +253,7 @@
         <PinSub pinname="PA7" signalname="I2S1_SD" signaltype="2"/>
         <PinSub pinname="PC4" signalname="I2S1_MCK" signaltype="2"/>
         <PinSub pinname="PB0" signalname="USART2_RX" signaltype="2"/>
-        <PinSub pinname="PE14" signalname="GPIO_Input" signaltype="3"/>
+        <PinSub pinname="PE14" signalname="EXINT14" signaltype="3"/>
         <PinSub pinname="PE15" signalname="GPIO_Output" signaltype="3"/>
         <PinSub pinname="PD10" signalname="GPIO_Output" signaltype="3"/>
         <PinSub pinname="PC8" signalname="SDIO1_D0" signaltype="2"/>
@@ -283,5 +296,6 @@
         <RankSub RankNum="81" FixPosFlag="FALSE" FuncName="wk_sdio1_init" InstanceName="SDIO1" CodeSection="sdio1 function" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="17" FixPosFlag="FALSE" FuncName="wk_dma1_channel3_init" InstanceName="DMA1_Channel3" CodeSection="dma1_channel3_init" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="48" FixPosFlag="FALSE" FuncName="wk_usart2_init" InstanceName="USART2" CodeSection="usart2 function" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="79" FixPosFlag="FALSE" FuncName="wk_exint_config" InstanceName="EXINT" CodeSection="exint function" MainDoNotCallFlag="FALSE"/>
     </FunctionRankInfo>
 </Root>

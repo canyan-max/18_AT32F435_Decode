@@ -163,6 +163,8 @@ extern "C" {
 /* add user code end dma define */
 
 /* Private defines -------------------------------------------------------------*/
+#define PE2_SW4_PIN    GPIO_PINS_2
+#define PE2_SW4_GPIO_PORT    GPIOE
 #define PA3_SW3_PIN    GPIO_PINS_3
 #define PA3_SW3_GPIO_PORT    GPIOA
 #define PA4_CL4344_WS_PIN    GPIO_PINS_4
@@ -173,8 +175,8 @@ extern "C" {
 #define PA7_CL4344_SD_GPIO_PORT    GPIOA
 #define PC4_CL4344_MCK_PIN    GPIO_PINS_4
 #define PC4_CL4344_MCK_GPIO_PORT    GPIOC
-#define PE14_SW4_PIN    GPIO_PINS_14
-#define PE14_SW4_GPIO_PORT    GPIOE
+#define PE14_SD_CAR_DEN_PIN    GPIO_PINS_14
+#define PE14_SD_CAR_DEN_GPIO_PORT    GPIOE
 #define PE15_LED4_PIN    GPIO_PINS_15
 #define PE15_LED4_GPIO_PORT    GPIOE
 #define PD10_LED3_PIN    GPIO_PINS_10

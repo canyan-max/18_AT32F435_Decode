@@ -26,6 +26,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "at32f435_437_wk_config.h"
+#include "wk_exint.h"
 #include "wk_i2s.h"
 #include "wk_sdio.h"
 #include "wk_usart.h"
@@ -133,6 +134,9 @@ int main(void)
 
   /* init usart2 function. */
   wk_usart2_init();
+
+  /* init exint function. */
+  wk_exint_config();
 
   /* add user code begin 2 */
   /* Playback service owns the I2S DMA start after its buffers are ready. */
