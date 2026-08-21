@@ -31,6 +31,7 @@ static uint32_t audio_input_size;
 static uint32_t audio_sample_rate;
 static uint8_t audio_end_of_file;
 static uint8_t audio_is_started;
+static uint8_t audio_half_has_audio[2];
 static audio_player_notify_from_isr_fn_t audio_notify_from_isr;
 static void *audio_notify_context;
 static audio_data_source_t audio_data_source;
@@ -213,16 +214,18 @@ static platform_err_t audio_decode_frame(uint16_t *p_output,
     return PLATFORM_ERR_OK;
 }
 
-static platform_err_t audio_fill_half(uint16_t *p_output)
+static platform_err_t audio_fill_half(uint16_t *p_output,
+                                      uint8_t  *p_has_audio)
 {
     platform_err_t ret;
     uint16_t output_frames = 0U;
     uint16_t decoded_frames;
 
-    if(NULL == p_output)
+    if((NULL == p_output) || (NULL == p_has_audio))
     {
         return PLATFORM_ERR_PARAM;
     }
+    *p_has_audio = 0U;
     while(output_frames < AUDIO_HALF_FRAME_COUNT)
     {
         decoded_frames = 0U;
@@ -238,6 +241,10 @@ static platform_err_t audio_fill_half(uint16_t *p_output)
             break;
         }
         output_frames += decoded_frames;
+    }
+    if(output_frames > 0U)
+    {
+        *p_has_audio = 1U;
     }
     if(output_frames < AUDIO_HALF_FRAME_COUNT)
     {
@@ -290,11 +297,14 @@ platform_err_t audio_player_service_start(
     audio_input_offset = 0U;
     audio_input_size = 0U;
     audio_sample_rate = 0U;
+    audio_half_has_audio[0] = 0U;
+    audio_half_has_audio[1] = 0U;
     mp3dec_init(&audio_decoder);
-    ret = audio_fill_half(audio_dma_buffer);
+    ret = audio_fill_half(audio_dma_buffer, &audio_half_has_audio[0]);
     if(PLATFORM_ERR_OK == ret)
     {
-        ret = audio_fill_half(&audio_dma_buffer[AUDIO_HALF_SAMPLE_COUNT]);
+        ret = audio_fill_half(&audio_dma_buffer[AUDIO_HALF_SAMPLE_COUNT],
+                              &audio_half_has_audio[1]);
     }
     if((PLATFORM_ERR_OK == ret) && (0U == audio_sample_rate))
     {
@@ -314,7 +324,9 @@ platform_err_t audio_player_service_start(
     return PLATFORM_ERR_OK;
 }
 
-platform_err_t audio_player_service_process(audio_player_work_t work)
+platform_err_t audio_player_service_process(
+    audio_player_work_t            work,
+    audio_player_process_result_t *p_result)
 {
     platform_err_t ret = PLATFORM_ERR_OK;
     const uint32_t valid_work =
@@ -322,11 +334,13 @@ platform_err_t audio_player_service_process(audio_player_work_t work)
         (uint32_t)AUDIO_PLAYER_WORK_REFILL_SECOND_HALF |
         (uint32_t)AUDIO_PLAYER_WORK_OUTPUT_ERROR;
 
-    if((0U == audio_is_started) || (AUDIO_PLAYER_WORK_NONE == work) ||
+    if((NULL == p_result) || (0U == audio_is_started) ||
+       (AUDIO_PLAYER_WORK_NONE == work) ||
        (0U != ((uint32_t)work & ~valid_work)))
     {
         return PLATFORM_ERR_PARAM;
     }
+    *p_result = AUDIO_PLAYER_PROCESS_CONTINUE;
     if(0U != ((uint32_t)work & (uint32_t)AUDIO_PLAYER_WORK_OUTPUT_ERROR))
     {
         return PLATFORM_ERR_HW;
@@ -334,13 +348,22 @@ platform_err_t audio_player_service_process(audio_player_work_t work)
     if(0U != ((uint32_t)work &
              (uint32_t)AUDIO_PLAYER_WORK_REFILL_FIRST_HALF))
     {
-        ret = audio_fill_half(audio_dma_buffer);
+        audio_half_has_audio[0] = 0U;
+        ret = audio_fill_half(audio_dma_buffer, &audio_half_has_audio[0]);
     }
     if((PLATFORM_ERR_OK == ret) &&
        (0U != ((uint32_t)work &
                (uint32_t)AUDIO_PLAYER_WORK_REFILL_SECOND_HALF)))
     {
-        ret = audio_fill_half(&audio_dma_buffer[AUDIO_HALF_SAMPLE_COUNT]);
+        audio_half_has_audio[1] = 0U;
+        ret = audio_fill_half(&audio_dma_buffer[AUDIO_HALF_SAMPLE_COUNT],
+                              &audio_half_has_audio[1]);
+    }
+    if((PLATFORM_ERR_OK == ret) && (0U != audio_end_of_file) &&
+       (0U == audio_input_size) && (0U == audio_half_has_audio[0]) &&
+       (0U == audio_half_has_audio[1]))
+    {
+        *p_result = AUDIO_PLAYER_PROCESS_FINISHED;
     }
     return ret;
 }
@@ -351,6 +374,8 @@ platform_err_t audio_player_service_stop(void)
     audio_is_started = 0U;
     audio_data_source.p_context = NULL;
     audio_data_source.read = NULL;
+    audio_half_has_audio[0] = 0U;
+    audio_half_has_audio[1] = 0U;
     return ret;
 }
 

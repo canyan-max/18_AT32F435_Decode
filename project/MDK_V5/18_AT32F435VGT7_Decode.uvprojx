@@ -687,6 +687,16 @@
               <FileType>5</FileType>
               <FilePath>..\..\02_Service\audio_sd_file_source.h</FilePath>
             </File>
+            <File>
+              <FileName>audio_sd_playlist.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\02_Service\audio_sd_playlist.c</FilePath>
+            </File>
+            <File>
+              <FileName>audio_sd_playlist.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\02_Service\audio_sd_playlist.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

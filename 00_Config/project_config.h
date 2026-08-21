@@ -29,7 +29,7 @@ extern "C"
 #define CONFIG_SD_TEST_DUMP_SIZE        1024U
 
 /* MP3 playback configuration. Stack sizes use FreeRTOS StackType_t units. */
-#define CONFIG_AUDIO_FILE_PATH           "0:/test.mp3"
+#define CONFIG_AUDIO_DIRECTORY_PATH      "0:/"
 #define CONFIG_AUDIO_TASK_STACK_SIZE     6144U
 #define CONFIG_AUDIO_TASK_PRIORITY       2U
 #define CONFIG_AUDIO_MP3_INPUT_SIZE      16384U

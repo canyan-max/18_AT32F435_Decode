@@ -26,6 +26,12 @@ typedef enum AUDIO_PLAYER_WORK_T
     AUDIO_PLAYER_WORK_OUTPUT_ERROR       = (1U << 2)
 } audio_player_work_t;
 
+typedef enum AUDIO_PLAYER_PROCESS_RESULT_T
+{
+    AUDIO_PLAYER_PROCESS_CONTINUE = 0U,
+    AUDIO_PLAYER_PROCESS_FINISHED
+} audio_player_process_result_t;
+
 typedef void (*audio_player_notify_from_isr_fn_t)(void                *p_context,
                                                   audio_player_work_t  work);
 
@@ -53,7 +59,9 @@ platform_err_t audio_player_service_set_notify_from_isr(
   */
 platform_err_t audio_player_service_start(
     const audio_data_source_t *p_source);
-platform_err_t audio_player_service_process(audio_player_work_t work);
+platform_err_t audio_player_service_process(
+    audio_player_work_t            work,
+    audio_player_process_result_t *p_result);
 platform_err_t audio_player_service_stop(void);
 uint32_t audio_player_service_sample_rate_get(void);
 

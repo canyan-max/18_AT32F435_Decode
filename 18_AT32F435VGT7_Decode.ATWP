@@ -90,6 +90,7 @@
             <ParametersSub name="SDIO_Instance" value="SDIO1"/>
             <ParametersSub name="USBH_Instance" value="null"/>
             <ParametersSub name="FF_USE_LFN" value="2"/>
+            <ParametersSub name="FF_LFN_UNICODE" value="2"/>
             <ParametersSub name="FF_VOLUMES" value="1"/>
             <ParametersSub name="FF_FS_REENTRANT" value="1"/>
             <ParametersSub name="FF_SYNC_t" value="SemaphoreHandle_t"/>
