@@ -1,4 +1,0 @@
-interface:
-  display_name: "MCU Platform Driver"
-  short_description: "Generate layered drivers for MCU internal peripherals"
-  default_prompt: "Use $generate-mcu-platform-driver to implement an MCU internal peripheral driver with clear Platform and target implementation boundaries."

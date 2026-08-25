@@ -11,15 +11,14 @@
 
 /* private includes ----------------------------------------------------------*/
 /* add user code begin private includes */
+#include  "board_resources.h"
 #include  "project_config.h"
 #include  "app_audio_player.h"
 #ifdef USE_DEBUG_LOG
 #include  "plat_log.h"
 #endif // end of 
-#include  "plat_gpio.h"
 #include  "plat_uart.h"
 #include  "proto_files.h"
-#include  "wk_gpio.h"
 /* add user code end private includes */
 
 /* private typedef -----------------------------------------------------------*/
@@ -58,7 +57,7 @@ static void uart2_proto_feed(const uint8_t *p_data, uint16_t size);
 /* add user code begin 0 */
 static void uart2_test_send(const uint8_t *p_data, uint16_t size)
 {
-    (void)plat_uart_send(PLAT_UART_PROTO_1, p_data, size, 100U);
+    (void)plat_uart_send(BOARD_UART_PROTOCOL, p_data, size, 100U);
 }
 
 static void uart2_proto_error_send(proto_files_ret_t error)
@@ -315,8 +314,8 @@ void my_task01_func(void *pvParameters)
     }
 #endif     
     (void)proto_files_init(&proto_files_parser);
-    (void)plat_uart_set_rx_callback(PLAT_UART_PROTO_1, uart2_rx_callback);
-    uart_ret = plat_uart_receive_start(PLAT_UART_PROTO_1,
+    (void)plat_uart_set_rx_callback(BOARD_UART_PROTOCOL, uart2_rx_callback);
+    uart_ret = plat_uart_receive_start(BOARD_UART_PROTOCOL,
                                        uart2_fifo_buffer,
                                        CONFIG_PROTO_UART_RX_FIFO_SIZE);
     if(PLATFORM_ERR_OK != uart_ret)
@@ -362,7 +361,7 @@ void my_task01_func(void *pvParameters)
     do
     {
         read_size = 0U;
-        uart_ret = plat_uart_read(PLAT_UART_PROTO_1,
+        uart_ret = plat_uart_read(BOARD_UART_PROTOCOL,
                                   uart2_read_buffer,
                                   CONFIG_PROTO_UART_READ_SIZE,
                                   &read_size);

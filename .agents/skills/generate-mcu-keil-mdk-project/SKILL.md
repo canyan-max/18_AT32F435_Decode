@@ -1,37 +1,56 @@
 ---
 name: generate-mcu-keil-mdk-project
-description: Create, migrate, or maintain Keil MDK project structure and build integration, including .uvprojx Groups, include paths, source manifests, device packs, compiler/CPU/FPU options, startup files, scatter files, and generated initialization ownership. Use for Keil project scaffolding or adding already-designed layered source files to MDK. Do not use to design MCU internal peripheral drivers or external-device drivers; use generate-mcu-platform-driver or generate-external-device-driver for those boundaries.
+description: Generate or migrate a portable layered MCU firmware project for Keil MDK. Use when creating an MDK-ARM project, applying the 00_Board to 05_Impl architecture to a vendor IDE project, organizing Keil Groups, or separating project-owned sources from device-pack and vendor-generated code.
 ---
 
-# MCU Keil MDK Project Integration
+# MCU Keil MDK Project Generator
 
-Integrate firmware sources into Keil MDK without redefining driver architecture.
+Create a portable source architecture while treating `.uvprojx`, device packs,
+startup files, scatter files, and vendor-generated initialization as
+target-specific external platform content. Preserve an existing repository's
+layer names unless the user explicitly requests migration to this template.
 
-## Collect facts
+## Collect inputs
 
-Confirm MDK version, compiler, device pack, MCU, CPU/FPU options, memory layout, target name, project path, RTOS, and existing generated files. Treat the vendor `.uvprojx` as the base when one exists. Do not invent pack paths or target settings.
+Confirm MDK version, device/pack, compiler version, project path, board name, RTOS, and required peripherals. Do not invent a `.uvprojx` for an unknown device pack or compiler configuration; create or import into the vendor-provided MDK project instead.
 
-## Route driver design
+Read [references/mdk-integration.md](references/mdk-integration.md) and [references/c-comment-style.md](references/c-comment-style.md) and [references/layered-code-patterns.md](references/layered-code-patterns.md) before editing Groups or include paths.
 
-- Use `generate-mcu-platform-driver` for GPIO, UART, SPI, I2C, I2S, DMA, timers, ADC, IRQ, clocks, and other MCU-internal capabilities.
-- Use `generate-external-device-driver` for board-mounted chips, sensors, codecs, memories, displays, radios, and modules.
-- Return here after file ownership and interfaces are decided, then integrate those files into MDK.
+## Generate source layout
 
-## Integrate
+Create the project-owned `00_Board`, `01_App`, `02_Service`, `04_Platform`,
+`05_Impl`, and optional `06_Components` structure described in the reference.
+Do not create generic Device, Device Interface, or BSP Binding layers by
+default. Apply the referenced C and header comment style to generated
+project-owned source files. Retain vendor code in its generated directory, or
+place manually managed vendor content in an explicitly external SDK directory.
 
-Read [mdk-integration.md](references/mdk-integration.md) for Group and target rules. Read [c-comment-style.md](references/c-comment-style.md) only when creating project-owned file skeletons.
+## MDK integration
 
-- Preserve vendor startup, system initialization, vector, scatter, pack, and generated peripheral files in external/generated Groups.
-- Add project-owned files to their matching Config, App, Service, Device, BSP, Platform, Impl, or Component Groups.
-- Add only required include paths; do not expose every directory globally.
-- Keep product options in `00_Config`; keep hardware instances and vendor types in target Impl.
-- Modify generated files only in documented user sections unless the task explicitly migrates ownership.
-- Maintain a source manifest when a vendor generator can overwrite `.uvprojx` changes.
-
-## Create a new skeleton
-
-For a genuinely new project, use `scripts/generate_project.py --kind keil --profile <minimal|layered> --output <empty-directory>`. Do not run it over an existing non-empty project.
+- Add project-owned files to Groups matching their layer: Board, App, Service,
+  Platform Common, BSP, MCU Interface, MCU Implementation, and reusable
+  Components when present.
+- Keep startup, system initialization, vectors, scatter file, vendor drivers, device pack, and RTOS kernel in separate external Groups.
+- Add include paths only for public headers required by each Group; do not add every repository directory globally.
+- Define CPU/FPU options, memory layout, device-pack settings, and target macros in MDK Target Options, not shared application headers.
+- Keep vendor-independent resources in `board_resources.h`; keep target pin and
+  handle bindings in a target-specific Board header that only MCU
+  Implementation includes. Keep product options in App/Service and all vendor
+  types and calls in MCU Implementation or generated vendor code.
+- Maintain a plain-text Group/source manifest if a vendor tool owns `.uvprojx` regeneration.
 
 ## Verify
 
-Run the repository's official full build or `UV4.exe -b`. Require 0 errors and 0 warnings. Confirm every new source object appears in the compile log or linker input; do not trust a stale summary. Do not flash unless explicitly authorized.
+Build the active Debug target in MDK or with the official `UV4.exe -b` command. Confirm Group membership matches ownership, upper layers exclude vendor headers, and warnings are reported separately from errors.
+
+
+
+## Generate minimal or layered skeleton
+
+Run `scripts/generate_project.py --kind keil --profile <minimal|layered>
+--output <empty-directory>`. Minimal creates the architecture boundaries and a
+simple LED path without coupling App directly to BSP. Layered additionally
+creates a Service example. Add an independent Device abstraction only when the
+actual product needs cross-device aggregation, complex lifecycle, concurrency
+ownership, or replaceable-device semantics. The generator refuses to overwrite
+non-empty directories.

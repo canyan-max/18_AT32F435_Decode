@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>AT32F435VGT7, USE_STDPERIPH_DRIVER, USE_DEBUG_LOG</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;..\..\03_Platform\bsp;..\..\03_Platform\comm;..\..\03_Platform\mcu_interface;..\..\04_Impl\mcu_attain;..\..\00_Config;..\..\01_App;..\..\02_Service;..\..\08_Component\EasyLog\Inc;..\..\08_Component\ExternalChip\CS4344;..\..\08_Component\Kfifo;..\..\08_Component\Minimp3;..\..\08_Component\Protocol;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
+              <IncludePath>..\..\libraries\drivers\inc;..\..\libraries\cmsis\cm4\core_support;..\..\libraries\cmsis\cm4\device_support;..\inc;..\..\00_Board;..\..\01_App;..\..\02_Service;..\..\03_Platform\bsp;..\..\03_Platform\comm;..\..\03_Platform\mcu_interface;..\..\04_Impl\mcu_attain;..\..\08_Component\EasyLog\Inc;..\..\08_Component\ExternalChip\CS4344;..\..\08_Component\Kfifo;..\..\08_Component\Minimp3;..\..\08_Component\Protocol;../../middlewares/3rd_party/fatfs/source;../../middlewares/freertos/source/include;../../middlewares/freertos/source/portable/memmang;../../middlewares/freertos/source/portable/GCC/ARM_CM4F</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -380,6 +380,91 @@
         </TargetArmAds>
       </TargetOption>
       <Groups>
+        <Group>
+          <GroupName>firmware</GroupName>
+          <Files>
+            <File>
+              <FileName>at32f435_437_crm.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_crm.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_tmr.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_tmr.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_gpio.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_usart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_usart.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_pwc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_pwc.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_spi.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_spi.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_dma.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_dma.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_debug.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_debug.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_flash.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_flash.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_exint.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_exint.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_misc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_misc.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_scfg.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_scfg.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f435_437_sdio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\drivers\src\at32f435_437_sdio.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>cmsis</GroupName>
+          <Files>
+            <File>
+              <FileName>startup_at32f435_437.s</FileName>
+              <FileType>2</FileType>
+              <FilePath>.\startup_at32f435_437.s</FilePath>
+            </File>
+            <File>
+              <FileName>system_at32f435_437.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\libraries\cmsis\cm4\device_support\system_at32f435_437.c</FilePath>
+            </File>
+          </Files>
+        </Group>
         <Group>
           <GroupName>user</GroupName>
           <GroupOption>
@@ -537,100 +622,30 @@
               <FileType>1</FileType>
               <FilePath>..\src\wk_exint.c</FilePath>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>firmware</GroupName>
-          <Files>
             <File>
-              <FileName>at32f435_437_crm.c</FileName>
+              <FileName>wk_tmr.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_crm.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_tmr.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_tmr.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_gpio.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_gpio.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_usart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_usart.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_pwc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_pwc.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_spi.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_spi.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_dma.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_dma.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_debug.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_debug.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_flash.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_flash.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_exint.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_exint.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_misc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_misc.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_scfg.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_scfg.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f435_437_sdio.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\drivers\src\at32f435_437_sdio.c</FilePath>
+              <FilePath>..\src\wk_tmr.c</FilePath>
             </File>
           </Files>
         </Group>
         <Group>
-          <GroupName>cmsis</GroupName>
+          <GroupName>00_Board</GroupName>
           <Files>
             <File>
-              <FileName>startup_at32f435_437.s</FileName>
-              <FileType>2</FileType>
-              <FilePath>.\startup_at32f435_437.s</FilePath>
+              <FileName>board_resources.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\00_Board\board_resources.h</FilePath>
             </File>
             <File>
-              <FileName>system_at32f435_437.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\libraries\cmsis\cm4\device_support\system_at32f435_437.c</FilePath>
+              <FileName>board_at32f435_binding.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\00_Board\board_at32f435_binding.h</FilePath>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>00_Config</GroupName>
-          <Files>
             <File>
               <FileName>project_config.h</FileName>
               <FileType>5</FileType>
-              <FilePath>..\..\00_Config\project_config.h</FilePath>
+              <FilePath>..\..\00_Board\project_config.h</FilePath>
             </File>
           </Files>
         </Group>

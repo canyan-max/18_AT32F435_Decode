@@ -1,4 +1,0 @@
-interface:
-  display_name: "External Device Driver"
-  short_description: "Structure drivers for board-mounted external devices"
-  default_prompt: "Use $generate-external-device-driver to implement a board-mounted external device without mixing its contract into the MCU platform layer."

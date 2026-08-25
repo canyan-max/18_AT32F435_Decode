@@ -30,18 +30,15 @@ MCU 参考手册、数据手册、启动文件、厂商 SDK 和当前工程配�
 
 - 公共头文件只包含固定宽度类型、`platform_err_t` 和通用 MCU 能力定义。
 - 不暴露 `gpio_type`、`spi_type`、DMA 通道指针、寄存器地址、SDK 状态枚举和芯片专属宏。
-- 固定资源使用逻辑 ID，枚举以 `*_NUM` 结束。
+- `plat_*` 保留外设类别专用的 ID 类型，但不得定义 `LED3`、`SW4`、协议串口等板级语义 ID。
+- 固定装配资源的语义 ID 和数量由 `00_Board/board_resources.h` 定义。
 - 只有资源确实在运行时动态创建或选择时才使用不透明句柄。
 - 单一目标实现使用直接函数，不为了形式统一增加 ops。
 
 示例：
 
 ```c
-typedef enum PLAT_I2S_ID_T
-{
-    PLAT_I2S_AUDIO_1 = 0U,
-    PLAT_I2S_NUM
-} plat_i2s_id_t;
+typedef uint8_t plat_i2s_id_t;
 ```
 
 公共 API 必须说明：
@@ -56,7 +53,7 @@ typedef enum PLAT_I2S_ID_T
 
 ## 3. AT32 资源映射
 
-实际外设实例、引脚、复用、DMA 通道和中断标志集中放在 `04_Impl/mcu_attain/` 的私有资源表：
+`00_Board/board_resources.h` 定义与厂商无关的板级语义 ID；目标绑定头定义这些资源对应的厂商引脚或实例，并且只能由 MCU Impl 包含。实际外设实例、引脚、复用、DMA 通道和中断标志集中放在 `04_Impl/mcu_attain/` 的私有资源表：
 
 ```c
 typedef struct AT32F435_I2S_CFG_T
@@ -69,9 +66,9 @@ typedef struct AT32F435_I2S_CFG_T
 } at32f435_i2s_cfg_t;
 ```
 
-- 索引资源表前必须检查 `id < *_NUM`。
+- 索引资源表前必须检查 `id < BOARD_*_RESOURCE_NUM`，固定资源表必须有编译期尺寸检查。
 - SDK 返回值和标志在 Impl 内转换成 `platform_err_t` 或 Platform 事件。
-- `00_Config/project_config.h` 不得保存 AT32 外设实例、端口、引脚或 DMA 标志。
+- `00_Board/project_config.h` 不得保存 AT32 外设实例、端口、引脚或 DMA 标志；这些目标映射只能放在目标绑定头中。
 - 引脚、时钟、DMA 和 IRQ 最终事实以 `.agents/外设资源.md`、当前代码和 `.uvprojx` 为准。
 
 ## 4. 初始化所有权

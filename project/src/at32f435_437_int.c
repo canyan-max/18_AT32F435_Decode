@@ -31,6 +31,7 @@
 
 /* private includes ----------------------------------------------------------*/
 /* add user code begin private includes */
+#include "board_resources.h"
 #include "plat_i2s.h"
 #include "plat_uart.h"
 
@@ -230,7 +231,7 @@ void USART1_IRQHandler(void)
 void USART2_IRQHandler(void)
 {
   /* add user code begin USART2_IRQ 0 */
-  plat_uart_rx_irq_handler(PLAT_UART_PROTO_1);
+  plat_uart_rx_irq_handler(BOARD_UART_PROTOCOL);
 
   /* add user code end USART2_IRQ 0 */
 
@@ -288,7 +289,7 @@ void EXINT15_10_IRQHandler(void)
 void DMA1_Channel1_IRQHandler(void)
 {
   /* add user code begin DMA1_Channel1_IRQ 0 */
-  plat_i2s_tx_dma_irq_handler(PLAT_I2S_AUDIO_1);
+  plat_i2s_tx_dma_irq_handler(BOARD_I2S_AUDIO_OUTPUT);
 
   /* add user code end DMA1_Channel1_IRQ 0 */
 
@@ -329,7 +330,7 @@ void DMA1_Channel1_IRQHandler(void)
 void DMA1_Channel3_IRQHandler(void)
 {
   /* add user code begin DMA1_Channel3_IRQ 0 */
-  plat_uart_rx_dma_irq_handler(PLAT_UART_PROTO_1);
+  plat_uart_rx_dma_irq_handler(BOARD_UART_PROTOCOL);
 
   /* add user code end DMA1_Channel3_IRQ 0 */
 

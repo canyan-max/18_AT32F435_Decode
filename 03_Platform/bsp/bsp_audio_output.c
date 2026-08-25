@@ -9,6 +9,7 @@
 
 /* Includes -----------------------------------------------------------------*/
 #include <stddef.h>
+#include "board_resources.h"
 #include "bsp_audio_output.h"
 #include "cs4344.h"
 #include "plat_i2s.h"
@@ -91,15 +92,17 @@ platform_err_t bsp_audio_output_stream_start(uint32_t  sample_rate_hz,
     {
         return PLATFORM_ERR_PARAM;
     }
-    ret = plat_i2s_set_callback(PLAT_I2S_AUDIO_1,
+    ret = plat_i2s_set_callback(BOARD_I2S_AUDIO_OUTPUT,
                                 bsp_audio_output_i2s_callback);
     if(PLATFORM_ERR_OK == ret)
     {
-        ret = plat_i2s_configure(PLAT_I2S_AUDIO_1, &i2s_config);
+        ret = plat_i2s_configure(BOARD_I2S_AUDIO_OUTPUT, &i2s_config);
     }
     if(PLATFORM_ERR_OK == ret)
     {
-        ret = plat_i2s_start(PLAT_I2S_AUDIO_1, p_samples, sample_count);
+        ret = plat_i2s_start(BOARD_I2S_AUDIO_OUTPUT,
+                             p_samples,
+                             sample_count);
     }
     if(PLATFORM_ERR_OK == ret)
     {
@@ -112,7 +115,7 @@ platform_err_t bsp_audio_output_stream_stop(void)
 {
     platform_err_t ret;
 
-    ret = plat_i2s_stop(PLAT_I2S_AUDIO_1);
+    ret = plat_i2s_stop(BOARD_I2S_AUDIO_OUTPUT);
     audio_output_is_started = 0U;
     return ret;
 }

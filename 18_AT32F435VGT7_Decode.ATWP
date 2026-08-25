@@ -62,6 +62,20 @@
             <ParametersSub name="Delay_Mode" value="Interrupt"/>
         </Parameters>
     </SYSTEM>
+    <TMR1>
+        <Mode>
+            <ModeSub name="Channel1 mode" value="Output_CH1_CH1C"/>
+            <ModeSub name="Clock selection" value="Internal"/>
+            <ModeSub name="Activated" value="TRUE"/>
+        </Mode>
+        <Parameters>
+            <ParametersSub name="Period" value="2879"/>
+            <ParametersSub name="PeriodBufferEnable" value="TRUE"/>
+            <ParametersSub name="OCMode_1" value="TMR_OUTPUT_CONTROL_PWM_MODE_A"/>
+            <ParametersSub name="ChannelData_1" value="1440"/>
+            <ParametersSub name="OC1Buffer" value="TRUE"/>
+        </Parameters>
+    </TMR1>
     <USART1>
         <Mode>
             <ModeSub name="Mode" value="Asynchronous"/>
@@ -150,6 +164,10 @@
         <SysTick_Handler>1;15;0;1;0;1</SysTick_Handler>
         <FLASH_IRQHandler>0;5;0;1;0;0</FLASH_IRQHandler>
         <CRM_IRQHandler>0;5;0;1;0;0</CRM_IRQHandler>
+        <TMR1_BRK_TMR9_IRQHandler>0;5;0;1;0;0</TMR1_BRK_TMR9_IRQHandler>
+        <TMR1_OVF_TMR10_IRQHandler>0;5;0;1;0;0</TMR1_OVF_TMR10_IRQHandler>
+        <TMR1_TRG_HALL_TMR11_IRQHandler>0;5;0;1;0;0</TMR1_TRG_HALL_TMR11_IRQHandler>
+        <TMR1_CH_IRQHandler>0;5;0;1;0;0</TMR1_CH_IRQHandler>
         <SPI1_IRQHandler>0;5;0;1;0;0</SPI1_IRQHandler>
         <USART1_IRQHandler>1;5;0;1;0;1</USART1_IRQHandler>
         <USART2_IRQHandler>1;5;0;1;0;1</USART2_IRQHandler>
@@ -254,6 +272,8 @@
         <PinSub pinname="PA7" signalname="I2S1_SD" signaltype="2"/>
         <PinSub pinname="PC4" signalname="I2S1_MCK" signaltype="2"/>
         <PinSub pinname="PB0" signalname="USART2_RX" signaltype="2"/>
+        <PinSub pinname="PE8" signalname="TMR1_CH1C" signaltype="2"/>
+        <PinSub pinname="PE9" signalname="TMR1_CH1" signaltype="3"/>
         <PinSub pinname="PE14" signalname="EXINT14" signaltype="3"/>
         <PinSub pinname="PE15" signalname="GPIO_Output" signaltype="3"/>
         <PinSub pinname="PD10" signalname="GPIO_Output" signaltype="3"/>
@@ -270,7 +290,7 @@
     </PINInfo>
     <ProjectInfomation>
         <ProjectName>18_AT32F435VGT7_Decode</ProjectName>
-        <ProjectLocation>D:/program_CC/18_AT32F435VGT7_Decode/01_Prg</ProjectLocation>
+        <ProjectLocation>D:/program_CC/18_AT32F435VGT7_Decode/01_Prg/App</ProjectLocation>
         <ToolchainIDE>MDK_V5</ToolchainIDE>
         <ARMCompiler>1</ARMCompiler>
         <BackupCode>true</BackupCode>
@@ -298,5 +318,6 @@
         <RankSub RankNum="17" FixPosFlag="FALSE" FuncName="wk_dma1_channel3_init" InstanceName="DMA1_Channel3" CodeSection="dma1_channel3_init" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="48" FixPosFlag="FALSE" FuncName="wk_usart2_init" InstanceName="USART2" CodeSection="usart2 function" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="79" FixPosFlag="FALSE" FuncName="wk_exint_config" InstanceName="EXINT" CodeSection="exint function" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="83" FixPosFlag="FALSE" FuncName="wk_tmr1_init" InstanceName="TMR1" CodeSection="tmr1 function" MainDoNotCallFlag="FALSE"/>
     </FunctionRankInfo>
 </Root>

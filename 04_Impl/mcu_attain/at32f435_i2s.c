@@ -9,6 +9,8 @@
 
 /* Includes -----------------------------------------------------------------*/
 #include <stddef.h>
+#include "board_at32f435_binding.h"
+#include "board_resources.h"
 #include "plat_i2s.h"
 #include "wk_dma.h"
 #include "wk_i2s.h"
@@ -26,10 +28,23 @@ typedef struct AT32F435_I2S_CFG_T
 } at32f435_i2s_cfg_t;
 
 /* variables ----------------------------------------------------------------*/
-static const at32f435_i2s_cfg_t i2s_cfg[PLAT_I2S_NUM] = {
-    {SPI1, DMA1_CHANNEL1, DMA1_HDT1_FLAG, DMA1_FDT1_FLAG, DMA1_DTERR1_FLAG}};
-static plat_i2s_cb_t i2s_callback[PLAT_I2S_NUM];
-static uint8_t       i2s_is_started[PLAT_I2S_NUM];
+static const at32f435_i2s_cfg_t i2s_cfg[BOARD_I2S_RESOURCE_NUM] =
+{
+    [BOARD_I2S_AUDIO_OUTPUT] =
+    {
+        BOARD_I2S_AUDIO_OUTPUT_INSTANCE,
+        BOARD_I2S_AUDIO_OUTPUT_TX_DMA,
+        BOARD_I2S_AUDIO_OUTPUT_TX_DMA_HALF,
+        BOARD_I2S_AUDIO_OUTPUT_TX_DMA_FULL,
+        BOARD_I2S_AUDIO_OUTPUT_TX_DMA_ERROR
+    }
+};
+static plat_i2s_cb_t i2s_callback[BOARD_I2S_RESOURCE_NUM];
+static uint8_t       i2s_is_started[BOARD_I2S_RESOURCE_NUM];
+
+_Static_assert((sizeof(i2s_cfg) / sizeof(i2s_cfg[0])) ==
+                   BOARD_I2S_RESOURCE_NUM,
+               "I2S resource table size mismatch");
 
 /* Private  functions  ------------------------------------------------------*/
 static platform_err_t
@@ -167,7 +182,7 @@ platform_err_t plat_i2s_configure(plat_i2s_id_t            id,
     i2s_data_channel_format_type  data_format;
     i2s_clock_polarity_type       clock_polarity;
 
-    if((id >= PLAT_I2S_NUM) || (NULL == p_config))
+    if((id >= BOARD_I2S_RESOURCE_NUM) || (NULL == p_config))
     {
         return PLATFORM_ERR_PARAM;
     }
@@ -206,7 +221,8 @@ plat_i2s_start(plat_i2s_id_t id, uint16_t *p_samples, uint16_t sample_count)
 {
     const at32f435_i2s_cfg_t *p_cfg;
 
-    if((id >= PLAT_I2S_NUM) || (NULL == p_samples) || (0U == sample_count) ||
+    if((id >= BOARD_I2S_RESOURCE_NUM) || (NULL == p_samples) ||
+       (0U == sample_count) ||
        (0U != (sample_count & 1U)))
     {
         return PLATFORM_ERR_PARAM;
@@ -236,7 +252,7 @@ platform_err_t plat_i2s_stop(plat_i2s_id_t id)
 {
     const at32f435_i2s_cfg_t *p_cfg;
 
-    if(id >= PLAT_I2S_NUM)
+    if(id >= BOARD_I2S_RESOURCE_NUM)
     {
         return PLATFORM_ERR_PARAM;
     }
@@ -254,7 +270,7 @@ platform_err_t plat_i2s_stop(plat_i2s_id_t id)
 
 platform_err_t plat_i2s_set_callback(plat_i2s_id_t id, plat_i2s_cb_t callback)
 {
-    if(id >= PLAT_I2S_NUM)
+    if(id >= BOARD_I2S_RESOURCE_NUM)
     {
         return PLATFORM_ERR_PARAM;
     }
@@ -267,7 +283,7 @@ void plat_i2s_tx_dma_irq_handler(plat_i2s_id_t id)
     const at32f435_i2s_cfg_t *p_cfg;
     plat_i2s_event_t          event = PLAT_I2S_EVENT_NONE;
 
-    if(id >= PLAT_I2S_NUM)
+    if(id >= BOARD_I2S_RESOURCE_NUM)
     {
         return;
     }

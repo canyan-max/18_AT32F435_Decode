@@ -24,11 +24,7 @@ extern "C"
 /* define -------------------------------------------------------------------*/
 
 /* typedef ------------------------------------------------------------------*/
-typedef enum
-{
-    PLAT_UART_PROTO_1 = 0x00U,
-    PLAT_UART_NUM,
-} plat_uart_id_t;
+typedef uint8_t plat_uart_id_t;
 
 typedef enum
 {

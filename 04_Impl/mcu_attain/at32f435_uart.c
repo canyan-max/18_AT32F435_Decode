@@ -9,6 +9,8 @@
 
 /* Includes -----------------------------------------------------------------*/
 #include <stddef.h>
+#include "board_at32f435_binding.h"
+#include "board_resources.h"
 #include "kfifo.h"
 #include "plat_sys.h"
 #include "plat_uart.h"
@@ -38,20 +40,25 @@ typedef struct AT32F435_UART_CFG_T
 } at32f435_uart_cfg_t;
 
 /* variables ----------------------------------------------------------------*/
-static const at32f435_uart_cfg_t uart_cfg[PLAT_UART_NUM] =
+static const at32f435_uart_cfg_t uart_cfg[BOARD_UART_RESOURCE_NUM] =
 {
+    [BOARD_UART_PROTOCOL] =
     {
-        USART2,
-        DMA1_CHANNEL3,
-        DMA1_GL3_FLAG,
-        DMA1_HDT3_FLAG,
-        DMA1_FDT3_FLAG,
-        DMA1_DTERR3_FLAG
+        BOARD_UART_PROTOCOL_INSTANCE,
+        BOARD_UART_PROTOCOL_RX_DMA,
+        BOARD_UART_PROTOCOL_RX_DMA_GLOBAL,
+        BOARD_UART_PROTOCOL_RX_DMA_HALF,
+        BOARD_UART_PROTOCOL_RX_DMA_FULL,
+        BOARD_UART_PROTOCOL_RX_DMA_ERROR
     }
 };
 
 static uint32_t uart_rx_dma_storage[AT32F435_UART_RX_DMA_SIZE / sizeof(uint32_t)];
-static at32f435_uart_rx_t uart_rx_table[PLAT_UART_NUM];
+static at32f435_uart_rx_t uart_rx_table[BOARD_UART_RESOURCE_NUM];
+
+_Static_assert((sizeof(uart_cfg) / sizeof(uart_cfg[0])) ==
+                   BOARD_UART_RESOURCE_NUM,
+               "UART resource table size mismatch");
 
 /* private  functions  ------------------------------------------------------*/
 /**
@@ -180,7 +187,7 @@ platform_err_t plat_uart_send(plat_uart_id_t id,
     uint32_t    start_tick;
     uint16_t    index;
 
-    if(((uint32_t)id >= (uint32_t)PLAT_UART_NUM) ||
+    if(((uint32_t)id >= (uint32_t)BOARD_UART_RESOURCE_NUM) ||
        (NULL == p_data) ||
        (0U == size) ||
        (0U == timeout_ms))
@@ -226,7 +233,7 @@ platform_err_t plat_uart_receive_start(plat_uart_id_t id,
     const at32f435_uart_cfg_t *p_cfg;
     at32f435_uart_rx_t *p_rx;
 
-    if(((uint32_t)id >= (uint32_t)PLAT_UART_NUM) ||
+    if(((uint32_t)id >= (uint32_t)BOARD_UART_RESOURCE_NUM) ||
        (NULL == p_buf) ||
        (0U == buf_size))
     {
@@ -267,7 +274,7 @@ platform_err_t plat_uart_read(plat_uart_id_t id,
 {
     uint32_t read_size;
 
-    if(((uint32_t)id >= (uint32_t)PLAT_UART_NUM) ||
+    if(((uint32_t)id >= (uint32_t)BOARD_UART_RESOURCE_NUM) ||
        (NULL == p_data) ||
        (0U == size) ||
        (NULL == p_read_size) ||
@@ -289,7 +296,7 @@ platform_err_t plat_uart_get_rx_size(plat_uart_id_t id, uint16_t *p_size)
 {
     uint32_t rx_size;
 
-    if(((uint32_t)id >= (uint32_t)PLAT_UART_NUM) ||
+    if(((uint32_t)id >= (uint32_t)BOARD_UART_RESOURCE_NUM) ||
        (NULL == p_size) ||
        (0U == uart_rx_table[id].is_started))
     {
@@ -308,7 +315,7 @@ platform_err_t plat_uart_get_rx_size(plat_uart_id_t id, uint16_t *p_size)
 platform_err_t plat_uart_set_rx_callback(plat_uart_id_t    id,
                                          plat_uart_rx_cb_t cb)
 {
-    if((uint32_t)id >= (uint32_t)PLAT_UART_NUM)
+    if((uint32_t)id >= (uint32_t)BOARD_UART_RESOURCE_NUM)
     {
         return PLATFORM_ERR_PARAM;
     }
@@ -329,7 +336,7 @@ void plat_uart_rx_irq_handler(plat_uart_id_t id)
     flag_status error_status;
     flag_status idle_status;
 
-    if(((uint32_t)id >= (uint32_t)PLAT_UART_NUM) ||
+    if(((uint32_t)id >= (uint32_t)BOARD_UART_RESOURCE_NUM) ||
        (0U == uart_rx_table[id].is_started))
     {
         return;
@@ -379,10 +386,10 @@ void plat_uart_rx_dma_irq_handler(plat_uart_id_t id)
     flag_status data_status;
     flag_status error_status;
 
-    if(((uint32_t)id >= (uint32_t)PLAT_UART_NUM) ||
+    if(((uint32_t)id >= (uint32_t)BOARD_UART_RESOURCE_NUM) ||
        (0U == uart_rx_table[id].is_started))
     {
-        if((uint32_t)id < (uint32_t)PLAT_UART_NUM)
+        if((uint32_t)id < (uint32_t)BOARD_UART_RESOURCE_NUM)
         {
             dma_flag_clear(uart_cfg[id].rx_dma_global_flag);
         }

@@ -9,8 +9,9 @@
 
 /* Includes -----------------------------------------------------------------*/
 #include <stddef.h>
+#include "board_at32f435_binding.h"
+#include "board_resources.h"
 #include "plat_gpio.h"
-#include "wk_gpio.h"
 /* define   -----------------------------------------------------------------*/
 
 /* typedef ------------------------------------------------------------------*/
@@ -22,19 +23,43 @@ typedef struct AT32F435_GPIO_CFG_T
 
 /* variables ----------------------------------------------------------------*/
 
-static const at32f435_gpio_cfg_t gpio_cfg[PLAT_GPIO_NUM] =
+static const at32f435_gpio_cfg_t gpio_cfg[BOARD_GPIO_RESOURCE_NUM] =
 {
-    {PA3_SW3_GPIO_PORT, PA3_SW3_PIN},
-    {PE2_SW4_GPIO_PORT, PE2_SW4_PIN},
-    {PD10_LED3_GPIO_PORT, PD10_LED3_PIN},
-    {PE15_LED4_GPIO_PORT, PE15_LED4_PIN},
-    {PE14_SD_CAR_DEN_GPIO_PORT, PE14_SD_CAR_DEN_PIN}
+    [BOARD_GPIO_SW3] =
+    {
+        BOARD_GPIO_SW3_PORT,
+        BOARD_GPIO_SW3_PIN
+    },
+    [BOARD_GPIO_SW4] =
+    {
+        BOARD_GPIO_SW4_PORT,
+        BOARD_GPIO_SW4_PIN
+    },
+    [BOARD_GPIO_LED3] =
+    {
+        BOARD_GPIO_LED3_PORT,
+        BOARD_GPIO_LED3_PIN
+    },
+    [BOARD_GPIO_LED4] =
+    {
+        BOARD_GPIO_LED4_PORT,
+        BOARD_GPIO_LED4_PIN
+    },
+    [BOARD_GPIO_SD_CARD_DET] =
+    {
+        BOARD_GPIO_SD_CARD_DET_PORT,
+        BOARD_GPIO_SD_CARD_DET_PIN
+    }
 };
+
+_Static_assert((sizeof(gpio_cfg) / sizeof(gpio_cfg[0])) ==
+                   BOARD_GPIO_RESOURCE_NUM,
+               "GPIO resource table size mismatch");
 
 /* private  functions  ------------------------------------------------------*/
 static const at32f435_gpio_cfg_t *at32f435_gpio_get_cfg(plat_gpio_id_t id)
 {
-    if((uint32_t)id >= (uint32_t)PLAT_GPIO_NUM)
+    if((uint32_t)id >= (uint32_t)BOARD_GPIO_RESOURCE_NUM)
     {
         return NULL;
     }

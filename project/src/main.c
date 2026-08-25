@@ -29,6 +29,7 @@
 #include "wk_exint.h"
 #include "wk_i2s.h"
 #include "wk_sdio.h"
+#include "wk_tmr.h"
 #include "wk_usart.h"
 #include "wk_dma.h"
 #include "wk_gpio.h"
@@ -138,11 +139,14 @@ int main(void)
   /* init exint function. */
   wk_exint_config();
 
+  /* init tmr1 function. */
+  wk_tmr1_init();
+
   /* add user code begin 2 */
   /* Playback service owns the I2S DMA start after its buffers are ready. */
   dma_channel_enable(DMA1_CHANNEL1, FALSE);
   i2s_enable(SPI1, FALSE);
-
+  
   /* add user code end 2 */
 
   /* init freertos function. */

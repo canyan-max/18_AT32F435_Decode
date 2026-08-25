@@ -21,11 +21,7 @@ extern "C"
 /* define -------------------------------------------------------------------*/
 
 /* typedef ------------------------------------------------------------------*/
-typedef enum PLAT_I2S_ID_T
-{
-    PLAT_I2S_AUDIO_1 = 0U,
-    PLAT_I2S_NUM
-} plat_i2s_id_t;
+typedef uint8_t plat_i2s_id_t;
 
 typedef enum PLAT_I2S_EVENT_T
 {
